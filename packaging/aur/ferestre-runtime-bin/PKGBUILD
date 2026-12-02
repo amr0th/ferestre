@@ -115,7 +115,10 @@ options=('!strip' '!debug' 'emptydirs')
 # like the tarball's stem, and it is the installable compatibility tool: proton,
 # toolmanifest.vdf, compatibilitytool.vdf, version, files/.
 _tarball="ferestre-runtime-$pkgver.tar.xz"
-source=("$url/releases/download/runtime-$pkgver/$_tarball")
+# Releases stay on icex/ferestre until it is transferred to amr0th, whose fork
+# has none; use $url again then.
+_releases=https://github.com/icex/ferestre/releases/download
+source=("$_releases/runtime-$pkgver/$_tarball")
 
 # Verified against the published release asset.
 sha256sums=('7ed8e5b9b9a9d4e8b370e2f8949dda071ba088cedcddcb2b1fba8985fddb19cb')

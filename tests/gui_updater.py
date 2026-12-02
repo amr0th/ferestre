@@ -82,7 +82,7 @@ class Window:
         (home / 'recipes').mkdir()
         shutil.copy2('titles/capabilities.toml', home / 'recipes/capabilities.toml')
         write(home / 'client/xodus-cli', '#!/usr/bin/env python3\nimport json,sys\nif sys.argv[1:2]==["account-profiles"]:\n print(json.dumps({"schema":1,"capabilities":["store-player-accounts"],"profiles":[],"default_profile":None}))\nelse: sys.exit(1)\n', True)
-        status = {'schema': 1, 'launcher': {'component': 'launcher', 'version': '0.1.16', 'tag': 'v0.1.16', 'asset': 'ferestre-0.1.16-x86_64.AppImage', 'url': 'https://github.com/amr0th/ferestre/releases/download/v0.1.16/ferestre-0.1.16-x86_64.AppImage', 'signature_url': '', 'sha256': '00' * 32}, 'runtime': {'component': 'runtime', 'version': '11.0.20261103.1', 'tag': 'runtime-11.0.20261103.1', 'asset': '', 'url': '', 'signature_url': '', 'sha256': '00' * 32}, 'appimage': str(home / 'fixture.AppImage'), 'launcher_unavailable': None}
+        status = {'schema': 1, 'launcher': {'component': 'launcher', 'version': '0.1.16', 'tag': 'v0.1.16', 'asset': 'ferestre-0.1.16-x86_64.AppImage', 'url': 'https://github.com/icex/ferestre/releases/download/v0.1.16/ferestre-0.1.16-x86_64.AppImage', 'signature_url': '', 'sha256': '00' * 32}, 'runtime': {'component': 'runtime', 'version': '11.0.20261103.1', 'tag': 'runtime-11.0.20261103.1', 'asset': '', 'url': '', 'signature_url': '', 'sha256': '00' * 32}, 'appimage': str(home / 'fixture.AppImage'), 'launcher_unavailable': None}
         if mode == 'unsupported':
             status.update(runtime=None, appimage=None, launcher_unavailable='Use the package manager')
         if mode == 'current':
