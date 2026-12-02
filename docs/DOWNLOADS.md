@@ -144,15 +144,20 @@ URLs. Existing clients without the structured control protocol retain Stop
 and indeterminate/legacy progress; Pause appears only when advertised.
 
 The backend stores partial output under `.ferestre-transfer`, bound to the
-signed package and file layout. It syncs each completed window. On resume it
+signed package and file layout. Up to eight 2 MiB range requests stay in
+flight across file boundaries, so small files download side by side and the
+next request starts as soon as one finishes. Staged output is synced every
+256 MiB and when a file completes; finished files are renamed in the
+background and their folders synced before the transfer ends. On resume it
 reverifies every complete saved page against the new package's authenticated
 hash tree; a corrupt suffix is discarded. An incomplete final plaintext page
 is fetched again. No journal is trusted to assert that local data is authentic.
 
 ## Game updates
 
-Updates reconstruct one changed file at a time under `.ferestre-transfer`, using bounded 8 MiB windows and parallel range
-requests.
+Updates reconstruct changed files under `.ferestre-transfer`, reading local
+candidates in bounded 8 MiB windows and fetching the rest with the same
+parallel range requests.
 Matching old page hashes identify local candidates even when offsets moved.
 Every reused page is checked against the new package; plaintext candidates are
 re-encrypted in memory with the licensed new parameters before comparison.

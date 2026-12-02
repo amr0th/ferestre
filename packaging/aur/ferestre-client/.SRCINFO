@@ -1,6 +1,6 @@
 pkgbase = ferestre-client
 	pkgdesc = Xodus client for Microsoft Store titles, with the Ferestre fixes (sign-in, licences, MSIXVC download and decrypt)
-	pkgver = 0.1.0.r166.ga31215b
+	pkgver = 0.1.0.r167.g5f713f0
 	pkgrel = 2
 	url = https://github.com/amr0th/xodus
 	arch = x86_64
@@ -27,7 +27,7 @@ pkgbase = ferestre-client
 	conflicts = xodus-cli
 	conflicts = xodus-cli-git
 	options = !lto
-	source = xodus::git+https://github.com/amr0th/xodus.git#commit=a31215ba075350a723baec870647901f5ff915cd
+	source = xodus::git+https://github.com/amr0th/xodus.git#commit=5f713f0256ce21f0fe8b4b0eb5660c26d1048830
 	sha256sums = SKIP
 
 pkgname = ferestre-client
