@@ -3,7 +3,7 @@
   "components": {
     "xodus": {
       "repository": "https://github.com/amr0th/xodus.git",
-      "commit": "17a471cf18b16c8490389656ba3c6e33a08234bc",
+      "commit": "d602246aa1fbc9df00555444d0b4b5abdb05e20b",
       "upstream": "https://github.com/xodus-gaming/xodus.git",
       "upstream_commit": "3e75c9f2d3aad2ea2fdc488d92d0163eb68c1a60",
       "modified_paths": [

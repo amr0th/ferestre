@@ -144,7 +144,7 @@ URLs. Existing clients without the structured control protocol retain Stop
 and indeterminate/legacy progress; Pause appears only when advertised.
 
 The backend stores partial output under `.ferestre-transfer`, bound to the
-signed package and file layout. Up to eight 2 MiB range requests stay in
+signed package and file layout. Up to sixteen 2 MiB range requests stay in
 flight across file boundaries, so small files download side by side and the
 next request starts as soon as one finishes. Staged output is synced every
 256 MiB and when a file completes; finished files are renamed in the
