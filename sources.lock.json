@@ -158,7 +158,7 @@
     },
     "wine": {
       "repository": "https://github.com/amr0th/wine.git",
-      "commit": "e44177e9c93f818507fa73234555e9c7635847d4",
+      "commit": "56d0f305db13f649553ad888718ac8791d690b10",
       "upstream": "https://github.com/xodus-gaming/wine.git",
       "upstream_commit": "b1dd32734a34472a28eb5be9922df06e07ac0834",
       "modified_paths": [
@@ -268,7 +268,7 @@
     },
     "proton": {
       "repository": "https://github.com/amr0th/Proton-UWP.git",
-      "commit": "6775f3d648efa75958cd36452607a3de0bd392b4",
+      "commit": "a2bb43b96967685519909613f1560a5f69c511a2",
       "upstream": "https://github.com/xodus-gaming/Proton.git",
       "upstream_commit": "7c0b435495814349735c913fde78da906aecea52",
       "modified_paths": [
