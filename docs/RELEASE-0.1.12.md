@@ -11,7 +11,7 @@ This launcher update uses the same runtime **11.0.20261017.1** as 0.1.11.
   bundled game. Actual licensing failures still come from Microsoft.
 - The release workflow publishes the complete notes matching the release version.
 
-Includes all [0.1.11 fixes](https://github.com/icex/ferestre/releases/tag/v0.1.11):
+Includes all [0.1.11 fixes](https://github.com/amr0th/ferestre/releases/tag/v0.1.11):
 two-line rows, persistent disk usage, daily library/catalogue/update caches with
 forced Refresh, close during read-only refresh, Steam shortcut repair and
 artwork, numeric runtime ordering, video dependency diagnostics, connected

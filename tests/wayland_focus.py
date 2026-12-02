@@ -20,13 +20,13 @@ def run_script(source):
 
 def active_pid():
     bus=Gio.bus_get_sync(Gio.BusType.SESSION,None);found=[]
-    xml='<node><interface name="io.github.icex.ferestre.FocusProbe"><method name="Result"><arg type="s" direction="in"/></method></interface></node>'
+    xml='<node><interface name="io.github.amr0th.ferestre.FocusProbe"><method name="Result"><arg type="s" direction="in"/></method></interface></node>'
     info=Gio.DBusNodeInfo.new_for_xml(xml).interfaces[0]
     def receive(conn,sender,path,iface,method,args,invocation):
         found.append(int(args.unpack()[0]));invocation.return_value(GLib.Variant('()',()))
     registration=bus.register_object('/FocusProbe',info,receive,None,None)
     try:
-        run_script('callDBus('+json.dumps(bus.get_unique_name())+',"/FocusProbe","io.github.icex.ferestre.FocusProbe","Result",String(workspace.activeWindow ? workspace.activeWindow.pid : 0));')
+        run_script('callDBus('+json.dumps(bus.get_unique_name())+',"/FocusProbe","io.github.amr0th.ferestre.FocusProbe","Result",String(workspace.activeWindow ? workspace.activeWindow.pid : 0));')
         until=time.monotonic()+2
         while not found and time.monotonic()<until:GLib.MainContext.default().iteration(False);time.sleep(.005)
         return found[0] if found else None

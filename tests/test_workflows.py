@@ -514,7 +514,7 @@ class PackagingTests(unittest.TestCase):
         for dep in ('gtk4', 'libadwaita'):
             self.assertIn(f"'{dep}'", pkgbuild)
             self.assertIn(f'\tdepends = {dep}\n', srcinfo)
-        desktop = (REPO / 'packaging/appimage/io.github.icex.ferestre.desktop').read_text()
+        desktop = (REPO / 'packaging/appimage/io.github.amr0th.ferestre.desktop').read_text()
         self.assertIn('TryExec=ferestre-gui', desktop)
         self.assertIn('cargo fetch --locked', pkgbuild)
 

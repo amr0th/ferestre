@@ -106,7 +106,7 @@ class Window:
                    LD_LIBRARY_PATH=str(self.lib), DBUS_SYSTEM_BUS_ADDRESS=address,
                    GTK_A11Y="atspi", HTTPS_PROXY="http://127.0.0.1:9",
                    HTTP_PROXY="http://127.0.0.1:9", ALL_PROXY="http://127.0.0.1:9",
-                   FERESTRE_APPLICATION_ID=f"io.github.icex.ferestre.ClientDeps{packagekit or 'None'}")
+                   FERESTRE_APPLICATION_ID=f"io.github.amr0th.ferestre.ClientDeps{packagekit or 'None'}")
         env.pop("APPIMAGE", None)
         self.stderr = home / "gui.log"
         self.gui = None

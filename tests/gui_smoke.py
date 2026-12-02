@@ -53,7 +53,7 @@ TIMEOUT = 20.0
 POLL = 0.2
 
 
-SMOKE_APP_ID = "io.github.icex.ferestre.SmokeTest"
+SMOKE_APP_ID = "io.github.amr0th.ferestre.SmokeTest"
 
 
 class Failure(Exception):

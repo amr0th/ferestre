@@ -1,6 +1,6 @@
 use gtk::{gdk, gio};
 
-pub(super) const RESOURCE_PATH: &str = "/io/github/icex/ferestre/icons";
+pub(super) const RESOURCE_PATH: &str = "/io/github/amr0th/ferestre/icons";
 
 pub(super) fn install(display: &gdk::Display) {
     gio::resources_register_include!("ferestre-icons.gresource")

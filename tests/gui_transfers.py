@@ -68,7 +68,7 @@ summary="Offline queue fixture"
 ''')
  write(home/'state/ferestre/library.json',json.dumps({'count':2,'items':[{'productId':id,'productType':'Game','status':'Active'} for id in ids]}))
  write(home/'runtime/proton','#!/bin/sh\nexit 0\n',True);write(home/'runtime/version','11.0.20261023.1\n');write(home/'client/xodus-cli','#!/bin/sh\nexit 1\n',True)
- env=dict(os.environ,HOME=str(home),XDG_CONFIG_HOME=str(home/'config'),XDG_STATE_HOME=str(home/'state'),XDG_CACHE_HOME=str(home/'cache'),XDG_DATA_HOME=str(home/'data'),FERESTRE_TITLES=str(home/'recipes'),XODUS_CLI_DIR=str(home/'client'),XODUS_GAMES_DIR=str(home/'games'),XODUS_STEAM_DIR=str(home/'steam'),XODUS_PROTON_DIR=str(home/'runtime'),GTK_A11Y='atspi',FERESTRE_APPLICATION_ID='io.github.icex.ferestre.QueueFixture',GSK_RENDERER=os.environ.get('GSK_RENDERER','cairo'))
+ env=dict(os.environ,HOME=str(home),XDG_CONFIG_HOME=str(home/'config'),XDG_STATE_HOME=str(home/'state'),XDG_CACHE_HOME=str(home/'cache'),XDG_DATA_HOME=str(home/'data'),FERESTRE_TITLES=str(home/'recipes'),XODUS_CLI_DIR=str(home/'client'),XODUS_GAMES_DIR=str(home/'games'),XODUS_STEAM_DIR=str(home/'steam'),XODUS_PROTON_DIR=str(home/'runtime'),GTK_A11Y='atspi',FERESTRE_APPLICATION_ID='io.github.amr0th.ferestre.QueueFixture',GSK_RENDERER=os.environ.get('GSK_RENDERER','cairo'))
  for key in ['APPDIR','APPIMAGE','FERESTRE_PACKAGE_VERSION','FERESTRE_SCRIPTS_DIR']:env.pop(key,None)
  for key in ['HTTP_PROXY','HTTPS_PROXY','ALL_PROXY','http_proxy','https_proxy','all_proxy']:env[key]='http://127.0.0.1:9'
  env['NO_PROXY']=env['no_proxy']=''

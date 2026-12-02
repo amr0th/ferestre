@@ -31,7 +31,7 @@ def main():
     parser.add_argument('--binary', default='target/release/ferestre-gui')
     args = parser.parse_args()
     binary = Path(args.binary).resolve()
-    owner = subprocess.run(['gdbus','call','--session','--dest','org.freedesktop.DBus','--object-path','/org/freedesktop/DBus','--method','org.freedesktop.DBus.NameHasOwner','io.github.icex.ferestre'],capture_output=True,text=True)
+    owner = subprocess.run(['gdbus','call','--session','--dest','org.freedesktop.DBus','--object-path','/org/freedesktop/DBus','--method','org.freedesktop.DBus.NameHasOwner','io.github.amr0th.ferestre'],capture_output=True,text=True)
     if 'true' in owner.stdout:
         raise s.Failure('Close the existing Ferestre window before this isolated GUI test')
     with tempfile.TemporaryDirectory(prefix='ferestre-move-ui-') as tmp, tempfile.TemporaryDirectory(prefix='ferestre-move-ui-', dir='/dev/shm') as dest:

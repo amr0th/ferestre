@@ -8,7 +8,7 @@ Comment=Download and run the Microsoft Store and Xbox GDK titles you own
 # terminal on `doctor`, which is not what someone clicking an icon wants.
 Exec=ferestre-gui
 TryExec=ferestre-gui
-Icon=io.github.icex.ferestre
+Icon=io.github.amr0th.ferestre
 Terminal=false
 Categories=Game;
 Keywords=Xbox;GDK;MSIXVC;Microsoft Store;Proton;Wine;ferestre;windows;

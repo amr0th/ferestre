@@ -115,7 +115,7 @@ summary="Synthetic account fixture"
         env.pop(key,None)
     # Its own application id, so a Ferestre already open on this desktop
     # is not the instance that receives the activation.
-    env["FERESTRE_APPLICATION_ID"]="io.github.icex.ferestre.AccountTest"
+    env["FERESTRE_APPLICATION_ID"]="io.github.amr0th.ferestre.AccountTest"
     return env
 
 

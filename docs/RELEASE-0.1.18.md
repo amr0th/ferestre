@@ -11,7 +11,7 @@ Running games now offer **Resume** and **Stop** across the card. Resume returns 
 - Paused updates resume their saved destination directly. Cached package metadata is reused after checking the current remote header, then signatures and authenticated hashes are verified again. Damaged cache data gets one fresh retry.
 - Download progress separates metadata preparation, processed data, actual game-data downloads and reused data.
 - Server-rejected device credentials are renewed with the existing device key and retried once, preserving account identities and save namespaces.
-- Component fixes now live in pinned public `icex` forks, with a verified source graph and no patch-application stage. README includes approved anonymous screenshots and a separate [compatibility list](COMPATIBILITY.md).
+- Component fixes now live in pinned public `amr0th` forks, with a verified source graph and no patch-application stage. README includes approved anonymous screenshots and a separate [compatibility list](COMPATIBILITY.md).
 
 ## Runtime and verification
 

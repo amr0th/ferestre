@@ -10,8 +10,8 @@ use std::path::{Path, PathBuf};
 
 use crate::{http, runtime, signing};
 
-const API: &str = "https://api.github.com/repos/icex/ferestre/releases";
-const DOWNLOAD: &str = "https://github.com/icex/ferestre/releases/download";
+const API: &str = "https://api.github.com/repos/amr0th/ferestre/releases";
+const DOWNLOAD: &str = "https://github.com/amr0th/ferestre/releases/download";
 const FEED_LIMIT: u64 = 8 * 1024 * 1024;
 const MANIFEST_LIMIT: u64 = 64 * 1024;
 
@@ -854,7 +854,7 @@ mod tests {
 
     #[test]
     fn release_urls_must_exactly_name_the_repository_tag_and_asset() {
-        for url in ["http://github.com/icex/ferestre/releases/download/v0.1.16/x", "https://attacker.test/file", "https://github.com/another/repo/releases/download/v0.1.16/x", "https://github.com/icex/ferestre/releases/download/v0.1.16/ferestre-0.1.16-x86_64.AppImage?token=x"] {
+        for url in ["http://github.com/amr0th/ferestre/releases/download/v0.1.16/x", "https://attacker.test/file", "https://github.com/another/repo/releases/download/v0.1.16/x", "https://github.com/amr0th/ferestre/releases/download/v0.1.16/ferestre-0.1.16-x86_64.AppImage?token=x"] {
             let mut feed=Feed::new();feed.release("v0.1.16");
             feed.releases[0]["assets"][0]["browser_download_url"]=json!(url);
             assert!(feed.check("0.1.15",None).is_err(),"{url}");

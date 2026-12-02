@@ -44,11 +44,11 @@ on your machine before starting.
 
 ## 1. Build and install the patched Xodus Proton
 
-The runtime and client use the pinned `icex` forks in [sources.lock.json](../sources.lock.json). [SOURCES.md](SOURCES.md) describes their source graph and verification. No patch files are applied during the build.
+The runtime and client use the pinned `amr0th` forks in [sources.lock.json](../sources.lock.json). [SOURCES.md](SOURCES.md) describes their source graph and verification. No patch files are applied during the build.
 
 ```bash
 # this repository, with the source pins and build scripts
-git clone https://github.com/icex/ferestre ~/src/ferestre
+git clone https://github.com/amr0th/ferestre ~/src/ferestre
 cd ~/src/ferestre
 
 # the runtime fork, with its submodules (git-lfs bypass: don't fetch gigabytes
@@ -300,7 +300,7 @@ game/controller coverage are not separately qualified.
 | `Selection failed` from `xodus-cli download` | it needs an interactive terminal for its file picker | use `xodus-cli streaming` (what `get-game.sh` does) — it picks the `.msixvc` itself |
 | `not entitled to this content: Device group is full` | the Microsoft account's device limit | remove an old device at account.microsoft.com/devices, retry |
 | streaming fails immediately | not signed in | `xodus-cli login` |
-| game exits at once, `APPMODEL_ERROR_NO_PACKAGE` | packaged app with no package identity | fixed by `https://github.com/icex/wine/commit/02ead80a916b83472af7c458395741fbae33c732`; the manifest must sit beside the exe (or set `WINE_PACKAGE_MANIFEST`) |
+| game exits at once, `APPMODEL_ERROR_NO_PACKAGE` | packaged app with no package identity | fixed by `https://github.com/amr0th/wine/commit/02ead80a916b83472af7c458395741fbae33c732`; the manifest must sit beside the exe (or set `WINE_PACKAGE_MANIFEST`) |
 | `Critical Failure: GameInput Runtime could not be loaded` | Wine's `GameInputCreate` is allow-listed | `WINE_GAMEINPUT=1` (set by `launch-gdk.sh`) + the pinned Wine fork’s GameInput support |
 | `Failed to Register TaskQueue Monitor for GameInput tasks` | `XTaskQueueRegisterWaiter` was a stub | xgameruntime patch (RegisterWaiter/RegisterMonitor) |
 | `RoGetActivationFactory Failed to find library for Windows.Internal.System.Profile.RegionPolicyEvaluator` then `frame is not in stack limits` | undocumented region-policy class missing; the title throws on a fiber | hosted in `windows.system.profile.systemid.dll`; a fresh prefix registers it, an existing prefix needs `wine reg add` of its `ActivatableClassId` (see README) |

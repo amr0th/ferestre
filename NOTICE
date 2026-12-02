@@ -18,9 +18,9 @@ MIT (see LICENSE)
 
 LGPL-2.1-or-later (see LICENSE.LGPL-2.1)
 ----------------------------------------
-  https://github.com/icex/wine
-  https://github.com/icex/xgameruntime
-  https://github.com/icex/vkd3d-proton
+  https://github.com/amr0th/wine
+  https://github.com/amr0th/xgameruntime
+  https://github.com/amr0th/vkd3d-proton
 
   Modifications to Wine, xgameruntime and vkd3d-proton remain under their
   upstream licences. The exact source commits are in sources.lock.json;
@@ -28,14 +28,14 @@ LGPL-2.1-or-later (see LICENSE.LGPL-2.1)
 
 GPL-3.0-only
 ------------
-  https://github.com/icex/xodus
+  https://github.com/amr0th/xodus
 
   Modifications to Xodus, which ships a bare GPLv3 with no "or any later
   version" grant and no per-file headers, so it is GPL-3.0-only. The modified client retains that licence.
 
 BSD-3-Clause (Valve)
 --------------------
-  https://github.com/icex/Proton-UWP (ferestre branch)
+  https://github.com/amr0th/Proton-UWP (ferestre branch)
 
   A modification to Proton's top-level `proton` script, which is covered by
   Valve's licence (see LICENSE.proton in the Proton tree).

@@ -104,7 +104,7 @@ def main():
                    XODUS_CLI_DIR=str(home / 'client'), XODUS_PROTON_DIR=str(home / 'runtime'),
                    XODUS_GAMES_DIR=str(home / 'games'), XODUS_STEAM_DIR=str(home / 'steam'),
                    FERESTRE_MARKET='US', FERESTRE_LANGUAGE='en-us',
-                   GTK_A11Y='atspi', FERESTRE_APPLICATION_ID='io.github.icex.ferestre.ArtworkTest')
+                   GTK_A11Y='atspi', FERESTRE_APPLICATION_ID='io.github.amr0th.ferestre.ArtworkTest')
         for key in ('APPDIR', 'APPIMAGE', 'FERESTRE_PACKAGE_VERSION'):
             env.pop(key, None)
         for key in ('HTTP_PROXY', 'HTTPS_PROXY', 'ALL_PROXY', 'http_proxy', 'https_proxy', 'all_proxy'):

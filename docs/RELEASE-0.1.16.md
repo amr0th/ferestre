@@ -19,7 +19,7 @@ This release adds a durable install queue, verified resumable game updates and a
 - Xbox Home/Guide or PlayStation PS brings the main Ferestre window forward, including controllers connected after startup and any connected mapped controller. KDE Wayland uses a scoped activation request; other desktops follow their compositor's window activation policy. Ordinary controller input remains inactive while another application has focus.
 - Starting games display a large animated loading ring over the whole dimmed card. Once that launch's executable is observed, the card shows **Running** and a prominent **Stop** overlay. The card can also stop startup. Failures and exits clear only that game's state.
 
-The AppImage bundles the updated client and service. This release continues to use [runtime 11.0.20261023.1](https://github.com/icex/ferestre/releases/tag/runtime-11.0.20261023.1); these launcher features do not require a new runtime build.
+The AppImage bundles the updated client and service. This release continues to use [runtime 11.0.20261023.1](https://github.com/amr0th/ferestre/releases/tag/runtime-11.0.20261023.1); these launcher features do not require a new runtime build.
 
 ## Verification
 

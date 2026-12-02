@@ -1,4 +1,4 @@
-# Maintainer: the ferestre contributors <https://github.com/icex/ferestre>
+# Maintainer: the ferestre contributors <https://github.com/amr0th/ferestre>
 
 # The patched Proton runtime, prebuilt.
 #
@@ -19,7 +19,7 @@ pkgver=11.0.20261124.1
 pkgrel=1
 pkgdesc='Patched Proton with the ferestre Xbox GDK runtime implementation, prebuilt'
 arch=('x86_64')
-url='https://github.com/icex/ferestre'
+url='https://github.com/amr0th/ferestre'
 # Valve's top-level Proton components are BSD-3-Clause, the Wine inside it and
 # our xgameruntime.dll are LGPL-2.1-or-later, the bundled fonts are OFL-1.1, and
 # the DXVK/vkd3d-proton pieces are zlib and LGPL. See NOTICE in the source repo.

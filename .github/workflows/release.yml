@@ -323,7 +323,7 @@ jobs:
           find "$root/usr/lib/ferestre/scripts" -name '*.sh' -exec chmod 0755 {} +
           printf '%s\n' "$VERSION" > "$root/usr/lib/ferestre/VERSION"
 
-          id=io.github.icex.ferestre
+          id=io.github.amr0th.ferestre
           install -Dm644 "packaging/appimage/$id.desktop" \
               "$root/usr/share/applications/$id.desktop"
           install -Dm644 "packaging/appimage/$id.metainfo.xml" \

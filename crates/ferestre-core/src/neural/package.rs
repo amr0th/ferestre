@@ -37,11 +37,11 @@ const PINNED_VERSION: &str = "0.0.9";
 /// `(url, sha256)` of the published `dlssnr-0.0.9` assets, checked against
 /// the release's signed `SHA256SUMS`.
 const PINNED_X86_64: (&str, &str) = (
-    "https://github.com/icex/ferestre/releases/download/dlssnr-0.0.9/ferestre-dlssnr-0.0.9-x86_64.tar.gz",
+    "https://github.com/amr0th/ferestre/releases/download/dlssnr-0.0.9/ferestre-dlssnr-0.0.9-x86_64.tar.gz",
     "629bc699c9437c61e336be56a255000da9981b2d6a72178986a8aafa9c3a311e",
 );
 const PINNED_I686: (&str, &str) = (
-    "https://github.com/icex/ferestre/releases/download/dlssnr-0.0.9/ferestre-dlssnr-0.0.9-i686.tar.gz",
+    "https://github.com/amr0th/ferestre/releases/download/dlssnr-0.0.9/ferestre-dlssnr-0.0.9-i686.tar.gz",
     "ede9787f4ca679b546b2e4dff3f2a4f36a4d7c686a714a00ade54483c263fdf1",
 );
 
@@ -464,7 +464,7 @@ mod tests {
     use std::collections::BTreeSet;
 
     /// The expected prefix of every pinned URL: a release asset of Ferestre's.
-    const RELEASE_PREFIX: &str = "https://github.com/icex/ferestre/releases/download/dlssnr-";
+    const RELEASE_PREFIX: &str = "https://github.com/amr0th/ferestre/releases/download/dlssnr-";
 
     fn write(path: &Path, bytes: &[u8]) {
         std::fs::create_dir_all(path.parent().unwrap()).unwrap();

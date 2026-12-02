@@ -59,7 +59,7 @@ use ferestre_core::{account, accounts, catalog, gamepass, library, steam};
 use model::{Action, Inputs, LibraryRow, Ownership};
 use state::{Model, Section, AVATAR_PX};
 
-const APP_ID: &str = "io.github.icex.ferestre";
+const APP_ID: &str = "io.github.amr0th.ferestre";
 
 /// Only what Adwaita's own classes do not cover. Colours are Adwaita's named
 /// ones, so dark mode and accent changes follow without a second stylesheet.

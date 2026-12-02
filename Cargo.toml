@@ -7,7 +7,7 @@ version = "0.1.28"
 edition = "2021"
 rust-version = "1.88"
 license = "MIT"
-repository = "https://github.com/icex/ferestre"
+repository = "https://github.com/amr0th/ferestre"
 
 [workspace.dependencies]
 serde = { version = "1", features = ["derive"] }

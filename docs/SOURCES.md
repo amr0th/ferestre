@@ -4,12 +4,12 @@ Ferestre builds the components it modifies directly from forks. Fixes live as co
 
 | Component | Fork | Purpose |
 |---|---|---|
-| Xodus | [icex/xodus](https://github.com/icex/xodus/tree/ferestre) | Microsoft sign-in, licences, package downloads and the local service |
-| Proton | [icex/Proton-UWP](https://github.com/icex/Proton-UWP/tree/ferestre) | Runtime wrapper and pinned runtime dependencies |
-| Wine | [icex/wine](https://github.com/icex/wine/tree/ferestre) | GDK title loading, Windows APIs and game input |
-| xgameruntime | [icex/xgameruntime](https://github.com/icex/xgameruntime/tree/ferestre) | Xbox GDK runtime implementation |
-| vkd3d-proton | [icex/vkd3d-proton](https://github.com/icex/vkd3d-proton/tree/ferestre) | Direct3D 12 fixes, and small aligned heaps that no longer reserve a 4 MiB slot each (from MW4-Proton) |
-| DXVK | [icex/dxvk](https://github.com/icex/dxvk/tree/ferestre) | GE-Proton11-11's DXGI fixes (fullscreen on focus loss, HDR detection and output state, D3D12 fullscreen resizes, swap chain backpressure, the layered overlay), one ported to this DXVK, and MW4-Proton's DXGI memory-budget cap |
+| Xodus | [amr0th/xodus](https://github.com/amr0th/xodus/tree/ferestre) | Microsoft sign-in, licences, package downloads and the local service |
+| Proton | [amr0th/Proton-UWP](https://github.com/amr0th/Proton-UWP/tree/ferestre) | Runtime wrapper and pinned runtime dependencies |
+| Wine | [amr0th/wine](https://github.com/amr0th/wine/tree/ferestre) | GDK title loading, Windows APIs and game input |
+| xgameruntime | [amr0th/xgameruntime](https://github.com/amr0th/xgameruntime/tree/ferestre) | Xbox GDK runtime implementation |
+| vkd3d-proton | [amr0th/vkd3d-proton](https://github.com/amr0th/vkd3d-proton/tree/ferestre) | Direct3D 12 fixes, and small aligned heaps that no longer reserve a 4 MiB slot each (from MW4-Proton) |
+| DXVK | [amr0th/dxvk](https://github.com/amr0th/dxvk/tree/ferestre) | GE-Proton11-11's DXGI fixes (fullscreen on focus loss, HDR detection and output state, D3D12 fullscreen resizes, swap chain backpressure, the layered overlay), one ported to this DXVK, and MW4-Proton's DXGI memory-budget cap |
 
 [`sources.lock.json`](../sources.lock.json) records full commit hashes, upstream bases and the source files changed relative to those bases. The launcher submodules pin Xodus and Proton. Proton in turn pins Wine, vkd3d-proton and DXVK; Wine pins xgameruntime. Other, unmodified runtime dependencies retain their existing upstream submodule pins.
 

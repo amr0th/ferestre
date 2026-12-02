@@ -179,7 +179,7 @@ summary="Synthetic presence fixture"
                    FERESTRE_TITLES=str(home / "titles"), GTK_A11Y="atspi", HTTPS_PROXY="http://127.0.0.1:9", HTTP_PROXY="http://127.0.0.1:9", ALL_PROXY="http://127.0.0.1:9")
         for key in ("APPIMAGE", "FERESTRE_ACCOUNT_ROLES", "XODUS_ACCOUNT_PROFILE", "XODUS_STORE_PROFILE", "XODUS_PLAYER_PROFILE"):
             env.pop(key, None)
-        env["FERESTRE_APPLICATION_ID"] = "io.github.icex.ferestre.PresenceTest"
+        env["FERESTRE_APPLICATION_ID"] = "io.github.amr0th.ferestre.PresenceTest"
 
         def calls():
             path = home / "client.log"

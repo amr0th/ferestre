@@ -7,9 +7,9 @@
 # That is why it is a separate train from the launcher, and why a release
 # reuses what main already built instead of building it again.
 #
-# Runtime sources are public icex forks, locked in sources.lock.json:
-#   icex/Proton-UWP -> icex/wine -> icex/xgameruntime
-#                  -> icex/vkd3d-proton
+# Runtime sources are public amr0th forks, locked in sources.lock.json:
+#   amr0th/Proton-UWP -> amr0th/wine -> amr0th/xgameruntime
+#                  -> amr0th/vkd3d-proton
 # Recursive submodules resolve the same commits checked by source-pins.py.
 #
 # Jobs, all on GitHub-hosted runners (never the shared self-hosted host, whose
@@ -623,9 +623,9 @@ jobs:
 
           | Component | Commit |
           |---|---|
-          | icex/Proton-UWP | \`$PROTON_COMMIT\` |
-          | icex/wine | \`$WINE_COMMIT\` |
-          | icex/xgameruntime | \`$XGR_COMMIT\` |
+          | amr0th/Proton-UWP | \`$PROTON_COMMIT\` |
+          | amr0th/wine | \`$WINE_COMMIT\` |
+          | amr0th/xgameruntime | \`$XGR_COMMIT\` |
 
           with the fork commits in \`sources.lock.json\` at this tag. \`capabilities.json\`
           inside the tarball says what this build actually provides, measured

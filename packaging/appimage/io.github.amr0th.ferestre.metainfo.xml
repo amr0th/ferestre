@@ -2,21 +2,21 @@
 <!-- AppStream metadata for the AppImage.
 
      The id must be under a domain the packager controls. It is derived here
-     from the project's own repository (github.com/icex/ferestre); a fork
+     from the project's own repository (github.com/amr0th/ferestre); a fork
      that publishes its own builds should set FERESTRE_APP_ID and let
      build-appimage.sh rewrite this file rather than shipping someone else's id.
 
      The release version is rewritten at build time from the version the build
      script resolved, so the value below is only the development default. -->
 <component type="desktop-application">
-  <id>io.github.icex.ferestre</id>
+  <id>io.github.amr0th.ferestre</id>
   <metadata_license>MIT</metadata_license>
   <project_license>MIT</project_license>
 
   <name>Ferestre</name>
   <summary>Run the Microsoft Store and Xbox GDK titles you own on Linux</summary>
 
-  <developer id="io.github.icex">
+  <developer id="io.github.amr0th">
     <name>the Ferestre contributors</name>
   </developer>
 
@@ -49,15 +49,15 @@
     </p>
   </description>
 
-  <launchable type="desktop-id">io.github.icex.ferestre.desktop</launchable>
+  <launchable type="desktop-id">io.github.amr0th.ferestre.desktop</launchable>
   <provides>
     <binary>ferestre</binary>
     <binary>ferestre-gui</binary>
   </provides>
 
-  <url type="homepage">https://github.com/icex/ferestre</url>
-  <url type="bugtracker">https://github.com/icex/ferestre/issues</url>
-  <url type="help">https://github.com/icex/ferestre/blob/main/docs/RECIPES.md</url>
+  <url type="homepage">https://github.com/amr0th/ferestre</url>
+  <url type="bugtracker">https://github.com/amr0th/ferestre/issues</url>
+  <url type="help">https://github.com/amr0th/ferestre/blob/main/docs/RECIPES.md</url>
 
   <categories>
     <category>Game</category>

@@ -1,4 +1,4 @@
-<img src="packaging/icons/hicolor/scalable/apps/io.github.icex.ferestre.svg" width="64" align="left" alt="">
+<img src="packaging/icons/hicolor/scalable/apps/io.github.amr0th.ferestre.svg" width="64" align="left" alt="">
 
 # Ferestre
 
@@ -6,7 +6,7 @@ Play compatible **Xbox PC and Microsoft Store games on Linux** using your Micros
 
 <br clear="left">
 
-**[Download the AppImage](https://github.com/icex/ferestre/releases/latest)** · [Compatible games](docs/COMPATIBILITY.md#the-matrix) · [Quick start](#quick-start) · [Report a problem](https://github.com/icex/ferestre/issues)
+**[Download the AppImage](https://github.com/amr0th/ferestre/releases/latest)** · [Compatible games](docs/COMPATIBILITY.md#the-matrix) · [Quick start](#quick-start) · [Report a problem](https://github.com/amr0th/ferestre/issues)
 
 ![Ferestre's Home: a featured-game carousel, quick links and a Jump back in shelf, with recent games and their status in the sidebar](docs/screenshots/home.png)
 
@@ -48,7 +48,7 @@ Play compatible **Xbox PC and Microsoft Store games on Linux** using your Micros
 
 You need **x86_64 Linux**, a Vulkan-capable GPU with working drivers, and the [host libraries](docs/DEPENDENCIES.md) used by the launcher and runtime. Steam can supply some video-playback dependencies.
 
-Download the `.AppImage` from the [latest release](https://github.com/icex/ferestre/releases/latest). Save it as `ferestre.AppImage` to use the commands below, or substitute its downloaded filename.
+Download the `.AppImage` from the [latest release](https://github.com/amr0th/ferestre/releases/latest). Save it as `ferestre.AppImage` to use the commands below, or substitute its downloaded filename.
 
 ```sh
 chmod +x ferestre.AppImage
@@ -175,7 +175,7 @@ Use the top-right **Refresh** button, or **Reload library** in the profile menu,
 | Controller input is missing or PlayStation prompts are wrong | Check [SDL2 dependencies](docs/DEPENDENCIES.md#sdl2-for-playstation-controllers). For a PS4 DualShock 4 or PS5 DualSense, try **More actions → Edit launch settings → Compatibility → Controllers → Raw HID for PlayStation controllers**. Save and relaunch the game. If input stops working, turn the option off and relaunch again. Steam shortcuts can use Steam Input. |
 | An update needs recovery | See [update backups and rollback](docs/UPDATES.md). |
 
-When [reporting a problem](https://github.com/icex/ferestre/issues), include the game, Ferestre/runtime versions, Linux distribution and what happened. Review logs for personal information before sharing them.
+When [reporting a problem](https://github.com/amr0th/ferestre/issues), include the game, Ferestre/runtime versions, Linux distribution and what happened. Review logs for personal information before sharing them.
 
 ## Command line
 
@@ -215,7 +215,7 @@ Use `./ferestre.AppImage --help` for all commands. `run` refuses to start a game
 | [Releasing](docs/RELEASING.md) | Release builds and signing |
 | [Debugging notes](notes/) | Technical investigations |
 
-Current releases: **[Ferestre 0.1.27](https://github.com/icex/ferestre/releases/tag/v0.1.27)** and **[runtime 11.0.20261124.1](https://github.com/icex/ferestre/releases/tag/runtime-11.0.20261124.1)**. Read the [0.1.27](docs/RELEASE-0.1.27.md) and [0.1.26](docs/RELEASE-0.1.26.md) release notes for tested scope.
+Current releases: **[Ferestre 0.1.27](https://github.com/amr0th/ferestre/releases/tag/v0.1.27)** and **[runtime 11.0.20261124.1](https://github.com/amr0th/ferestre/releases/tag/runtime-11.0.20261124.1)**. Read the [0.1.27](docs/RELEASE-0.1.27.md) and [0.1.26](docs/RELEASE-0.1.26.md) release notes for tested scope.
 
 ## About the project
 

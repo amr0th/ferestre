@@ -1,6 +1,6 @@
 # Ferestre 0.1.14
 
-Pair this launcher with [runtime 11.0.20261023.1](https://github.com/icex/ferestre/releases/tag/runtime-11.0.20261023.1). Both updates are needed for the MCC campaign fix. The AppImage and portable archive include the matching Xbox service.
+Pair this launcher with [runtime 11.0.20261023.1](https://github.com/amr0th/ferestre/releases/tag/runtime-11.0.20261023.1). Both updates are needed for the MCC campaign fix. The AppImage and portable archive include the matching Xbox service.
 
 ## Halo: The Master Chief Collection (#22)
 
@@ -28,4 +28,4 @@ For an existing installation, update both the launcher and runtime, then press *
 - Independent Halo 3, ODST and Halo 4 visual checks remain incomplete because the desktop locked during testing. The local user reports that the formerly missing campaigns now work. Full campaign completion, online modes and the reporter's Fedora/Nvidia environment are unverified.
 - Runtime regression checks passed: 18 related-package, 25 related-licence, 371 general, 75 Manual queue, 74 PlayFab, 77,735 concurrent-runtime and 59 catalog checks, plus iterator and HTTP fixtures. Account-role checks passed (109 plus a credential-log probe); service checks passed (45, 1 ignored).
 
-An existing forced-ExitProcess save test intermittently reported 3/4 writes before the final full quiet run passed. Its writer and expectations are unchanged; the documented limitation concerns killing an in-progress write, separately from normal Save/Quit. See [MCC investigation notes](https://github.com/icex/ferestre/blob/v0.1.14/notes/mcc-campaign-packages.md).
+An existing forced-ExitProcess save test intermittently reported 3/4 writes before the final full quiet run passed. Its writer and expectations are unchanged; the documented limitation concerns killing an in-progress write, separately from normal Save/Quit. See [MCC investigation notes](https://github.com/amr0th/ferestre/blob/v0.1.14/notes/mcc-campaign-packages.md).

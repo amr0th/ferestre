@@ -19,8 +19,8 @@ def load(path=ROOT / 'sources.lock.json'):
     if data.get('schema') != 1 or set(data.get('components', {})) != NAMES:
         raise ValueError('source lock must name all six components')
     for name, pin in data['components'].items():
-        if not re.fullmatch(r'https://github\.com/icex/[A-Za-z0-9_.-]+\.git', pin['repository']):
-            raise ValueError(name + ': expected an icex fork URL')
+        if not re.fullmatch(r'https://github\.com/amr0th/[A-Za-z0-9_.-]+\.git', pin['repository']):
+            raise ValueError(name + ': expected an amr0th fork URL')
         for key in ('commit', 'upstream_commit'):
             if not re.fullmatch('[0-9a-f]{40}', pin[key]):
                 raise ValueError(name + ': pin must be a complete commit hash')

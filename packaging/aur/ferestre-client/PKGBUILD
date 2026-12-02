@@ -1,11 +1,11 @@
-# Maintainer: the ferestre contributors <https://github.com/icex/ferestre>
+# Maintainer: the ferestre contributors <https://github.com/amr0th/ferestre>
 
 # The client: Microsoft sign-in, licences, content keys, MSIXVC download and
 # decrypt -- and the only thing that can start a GDK title, because the title's
 # executable is encrypted on disk and exists decrypted only inside a memfd that
 # `xodus-cli run` hands to Wine.
 #
-# Built directly from the pinned icex/Xodus fork. The GPL client remains a
+# Built directly from the pinned amr0th/Xodus fork. The GPL client remains a
 # separate process and package from the MIT launcher.
 
 pkgname=ferestre-client
@@ -13,7 +13,7 @@ pkgver=0.1.0.r166.ga31215b
 pkgrel=2
 pkgdesc='Xodus client for Microsoft Store titles, with the Ferestre fixes (sign-in, licences, MSIXVC download and decrypt)'
 arch=('x86_64')
-url='https://github.com/icex/xodus'
+url='https://github.com/amr0th/xodus'
 license=('GPL-3.0-only')
 
 # From the NEEDED entries of the built xodus-cli and xodus-service. webkit2gtk

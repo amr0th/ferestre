@@ -82,7 +82,7 @@ class Window:
         (home / 'recipes').mkdir()
         shutil.copy2('titles/capabilities.toml', home / 'recipes/capabilities.toml')
         write(home / 'client/xodus-cli', '#!/usr/bin/env python3\nimport json,sys\nif sys.argv[1:2]==["account-profiles"]:\n print(json.dumps({"schema":1,"capabilities":["store-player-accounts"],"profiles":[],"default_profile":None}))\nelse: sys.exit(1)\n', True)
-        status = {'schema': 1, 'launcher': {'component': 'launcher', 'version': '0.1.16', 'tag': 'v0.1.16', 'asset': 'ferestre-0.1.16-x86_64.AppImage', 'url': 'https://github.com/icex/ferestre/releases/download/v0.1.16/ferestre-0.1.16-x86_64.AppImage', 'signature_url': '', 'sha256': '00' * 32}, 'runtime': {'component': 'runtime', 'version': '11.0.20261103.1', 'tag': 'runtime-11.0.20261103.1', 'asset': '', 'url': '', 'signature_url': '', 'sha256': '00' * 32}, 'appimage': str(home / 'fixture.AppImage'), 'launcher_unavailable': None}
+        status = {'schema': 1, 'launcher': {'component': 'launcher', 'version': '0.1.16', 'tag': 'v0.1.16', 'asset': 'ferestre-0.1.16-x86_64.AppImage', 'url': 'https://github.com/amr0th/ferestre/releases/download/v0.1.16/ferestre-0.1.16-x86_64.AppImage', 'signature_url': '', 'sha256': '00' * 32}, 'runtime': {'component': 'runtime', 'version': '11.0.20261103.1', 'tag': 'runtime-11.0.20261103.1', 'asset': '', 'url': '', 'signature_url': '', 'sha256': '00' * 32}, 'appimage': str(home / 'fixture.AppImage'), 'launcher_unavailable': None}
         if mode == 'unsupported':
             status.update(runtime=None, appimage=None, launcher_unavailable='Use the package manager')
         if mode == 'current':
@@ -107,7 +107,7 @@ class Window:
         env = dict(os.environ)
         for name in ('APPIMAGE', 'APPDIR', 'FERESTRE_PACKAGE_VERSION', 'FERESTRE_SCRIPTS_DIR'):
             env.pop(name, None)
-        env.update(APPDIR=str(home), APPIMAGE=str(home / 'fixture.AppImage'), HOME=str(home), XDG_CONFIG_HOME=str(home / 'config'), XDG_CACHE_HOME=str(home / 'cache'), XDG_STATE_HOME=str(home / 'state'), XDG_DATA_HOME=str(home / 'data'), XODUS_CLI_DIR=str(home / 'client'), XODUS_GAMES_DIR=str(home / 'games'), XODUS_STEAM_DIR=str(home / 'steam'), XODUS_PROTON_DIR=str(home / 'runtime'), FERESTRE_TITLES=str(home / 'recipes'), GTK_A11Y='atspi', FERESTRE_APPLICATION_ID='io.github.icex.ferestre.Update' + mode.replace('-', ''))
+        env.update(APPDIR=str(home), APPIMAGE=str(home / 'fixture.AppImage'), HOME=str(home), XDG_CONFIG_HOME=str(home / 'config'), XDG_CACHE_HOME=str(home / 'cache'), XDG_STATE_HOME=str(home / 'state'), XDG_DATA_HOME=str(home / 'data'), XODUS_CLI_DIR=str(home / 'client'), XODUS_GAMES_DIR=str(home / 'games'), XODUS_STEAM_DIR=str(home / 'steam'), XODUS_PROTON_DIR=str(home / 'runtime'), FERESTRE_TITLES=str(home / 'recipes'), GTK_A11Y='atspi', FERESTRE_APPLICATION_ID='io.github.amr0th.ferestre.Update' + mode.replace('-', ''))
         for name in ('HTTP_PROXY', 'HTTPS_PROXY', 'ALL_PROXY', 'http_proxy', 'https_proxy', 'all_proxy'):
             env[name] = 'http://127.0.0.1:9'
         env['NO_PROXY'] = env['no_proxy'] = ''

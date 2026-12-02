@@ -26,7 +26,7 @@ ri = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(ri)
 
 API = json.loads((REPO / 'tests/fixtures/runtime-inputs/api.json').read_text())
-REPO_NAME = 'icex/ferestre'
+REPO_NAME = 'amr0th/ferestre'
 LOCK = (REPO / 'sources.lock.json').read_text()
 BLOB = 'a' * 40
 D = ri.digest_of(ri.inputs(LOCK, BLOB))
@@ -86,7 +86,7 @@ class DigestTests(unittest.TestCase):
 
     def test_every_runtime_pin_and_the_build_script_change_it(self):
         for name in ri.COMPONENTS:
-            for key, value in (('commit', '0' * 40), ('repository', 'https://github.com/icex/x.git')):
+            for key, value in (('commit', '0' * 40), ('repository', 'https://github.com/amr0th/x.git')):
                 lock = self.lock_with(lambda d: d['components'][name].update({key: value}))
                 self.assertNotEqual(ri.digest_of(ri.inputs(lock, BLOB)), D, f'{name}.{key}')
         self.assertNotEqual(ri.digest_of(ri.inputs(LOCK, 'c' * 40)), D)

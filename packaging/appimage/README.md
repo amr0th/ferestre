@@ -176,7 +176,7 @@ the running game.
 
 The AppImage carries the launcher, a separate GPL-3.0 client process and the source lock identifying the corresponding source forks. Component licences are retained. `NOTICE`, `LICENSE` and `LICENSE.LGPL-2.1` ship in `usr/share/doc/ferestre/`; `sources.lock.json` ships in `usr/lib/ferestre/`.
 
-The application id defaults to `io.github.icex.ferestre`, derived from this
+The application id defaults to `io.github.amr0th.ferestre`, derived from this
 project's own repository. A fork that publishes its own builds should pass
 `--app-id`; the build rewrites the desktop entry, the metainfo and every
 filename to match rather than shipping someone else's id.

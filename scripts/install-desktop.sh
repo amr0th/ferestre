@@ -18,7 +18,7 @@ set -euo pipefail
 
 REPO_DIR=$(cd "$(dirname "$0")/.." && pwd)
 PREFIX=${PREFIX:-${XDG_DATA_HOME:-$HOME/.local/share}}
-ID=io.github.icex.ferestre
+ID=io.github.amr0th.ferestre
 UNINSTALL=0
 
 while [ $# -gt 0 ]; do

@@ -2,7 +2,7 @@
 #
 # The id matches the AppImage build and the project's GitHub home, which is what
 # Flathub wants: an id under a domain the submitter controls.
-id: io.github.icex.ferestre
+id: io.github.amr0th.ferestre
 
 runtime: org.freedesktop.Platform
 runtime-version: '24.08'

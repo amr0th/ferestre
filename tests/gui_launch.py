@@ -86,7 +86,7 @@ GAME = r'''import gi,os,sys
 from pathlib import Path
 gi.require_version('Gtk','4.0')
 from gi.repository import Gtk,Gio
-app=Gtk.Application(application_id='io.github.icex.ferestre.ControlledGame',flags=Gio.ApplicationFlags.NON_UNIQUE)
+app=Gtk.Application(application_id='io.github.amr0th.ferestre.ControlledGame',flags=Gio.ApplicationFlags.NON_UNIQUE)
 def activate(a):
  window=Gtk.ApplicationWindow(application=a,title='Controlled game '+sys.argv[1],default_width=360,default_height=240)
  window.set_child(Gtk.Label(label='Controller Resume test game'))
@@ -125,7 +125,7 @@ def prepare(h, binary):
     def pad(buttons=0,kind=7):
         (h/'pad-next').write_bytes(struct.pack('<Hhhhh2xii',buttons,0,0,0,0,kind,1));(h/'pad-next').replace(h/'pad')
     pad()
-    env=dict(os.environ,HOME=str(h),XDG_CONFIG_HOME=str(h/'config'),XDG_STATE_HOME=str(h/'state'),XDG_CACHE_HOME=str(h/'cache'),XDG_DATA_HOME=str(h/'data'),XODUS_CLI_DIR=str(h/'client'),XODUS_GAMES_DIR=str(h/'games'),XODUS_STEAM_DIR=str(h/'steam'),XODUS_PROTON_DIR=str(h/'runtime'),FERESTRE_TITLES=str(h/'titles'),GTK_A11Y='atspi',FERESTRE_APPLICATION_ID='io.github.icex.ferestre.LaunchTest',LD_LIBRARY_PATH=str(h/'lib'),FERESTRE_TEST_PAD_FILE=str(h/'pad'))
+    env=dict(os.environ,HOME=str(h),XDG_CONFIG_HOME=str(h/'config'),XDG_STATE_HOME=str(h/'state'),XDG_CACHE_HOME=str(h/'cache'),XDG_DATA_HOME=str(h/'data'),XODUS_CLI_DIR=str(h/'client'),XODUS_GAMES_DIR=str(h/'games'),XODUS_STEAM_DIR=str(h/'steam'),XODUS_PROTON_DIR=str(h/'runtime'),FERESTRE_TITLES=str(h/'titles'),GTK_A11Y='atspi',FERESTRE_APPLICATION_ID='io.github.amr0th.ferestre.LaunchTest',LD_LIBRARY_PATH=str(h/'lib'),FERESTRE_TEST_PAD_FILE=str(h/'pad'))
     for k in ('APPDIR','APPIMAGE','FERESTRE_PACKAGE_VERSION','FERESTRE_SCRIPTS_DIR'):env.pop(k,None)
     for k in ('HTTP_PROXY','HTTPS_PROXY','ALL_PROXY','http_proxy','https_proxy','all_proxy'):env[k]='http://127.0.0.1:9'
     env['NO_PROXY']=env['no_proxy']=''
@@ -195,7 +195,7 @@ def main():
             wait(lambda _:button(1,'Play'),'startup can be cancelled')
             s.check(caption(0,'running'),'cancelling startup leaves the other game running')
             # A separate GTK application represents the focused game window.
-            standin="import gi;gi.require_version('Gtk','4.0');from gi.repository import Gtk;app=Gtk.Application(application_id='io.github.icex.ferestre.FocusFixture');app.connect('activate',lambda a:Gtk.ApplicationWindow(application=a,title='Game focus fixture',default_width=350,default_height=180).present());app.run()"
+            standin="import gi;gi.require_version('Gtk','4.0');from gi.repository import Gtk;app=Gtk.Application(application_id='io.github.amr0th.ferestre.FocusFixture');app.connect('activate',lambda a:Gtk.ApplicationWindow(application=a,title='Game focus fixture',default_width=350,default_height=180).present());app.run()"
             with (h/'other.log').open('wb') as log:other=subprocess.Popen(['python3','-c',standin],env=env,stdout=log,stderr=log)
             wait(lambda _:active_pid()==other.pid,'another application owns focus')
             pad(1);time.sleep(.2);pad();time.sleep(.1)

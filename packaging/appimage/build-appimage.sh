@@ -53,7 +53,7 @@ RUNTIME_VER=20251108
 RUNTIME_URL="https://github.com/AppImage/type2-runtime/releases/download/${RUNTIME_VER}/runtime-x86_64"
 RUNTIME_SHA=2fca8b443c92510f1483a883f60061ad09b46b978b2631c807cd873a47ec260d
 
-DEFAULT_APP_ID=io.github.icex.ferestre
+DEFAULT_APP_ID=io.github.amr0th.ferestre
 DEFAULT_VERSION=0.0.0
 
 # --- output ------------------------------------------------------------------

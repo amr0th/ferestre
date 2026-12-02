@@ -150,7 +150,7 @@ summary="Offline controller fixture"
                    XODUS_GAMES_DIR=str(home / 'games'), XODUS_STEAM_DIR=str(home / 'steam'),
                    FERESTRE_TITLES=str(home / 'titles'), FERESTRE_MARKET='US', GTK_A11Y='atspi',
                    FERESTRE_TEST_PAD_FILE=str(state), LD_LIBRARY_PATH=str(home / 'lib'),
-                   FERESTRE_APPLICATION_ID='io.github.icex.ferestre.ControllerTest')
+                   FERESTRE_APPLICATION_ID='io.github.amr0th.ferestre.ControllerTest')
         for key in ('APPDIR', 'APPIMAGE', 'FERESTRE_PACKAGE_VERSION'):
             env.pop(key, None)
         for key in ('HTTP_PROXY', 'HTTPS_PROXY', 'ALL_PROXY', 'http_proxy', 'https_proxy', 'all_proxy'):

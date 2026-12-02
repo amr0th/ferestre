@@ -1,6 +1,6 @@
 # Ferestre 0.1.11
 
-Launcher **0.1.11** pairs with [runtime **11.0.20261017.1**](https://github.com/icex/ferestre/releases/tag/runtime-11.0.20261017.1).
+Launcher **0.1.11** pairs with [runtime **11.0.20261017.1**](https://github.com/amr0th/ferestre/releases/tag/runtime-11.0.20261017.1).
 
 Download the AppImage, make it executable and run it, or extract the portable
 `.tar.zst` and run `usr/bin/ferestre`. Both include the Xodus client; the runtime
@@ -64,6 +64,6 @@ is downloaded separately. `SHA256SUMS` verifies both downloads.
   replaces GameInput DLLs built from the pinned Wine source plus patch 0016.
   Runtime provenance lists the base asset and replacement hashes.
 
-Account-sharing [issue #9](https://github.com/icex/ferestre/issues/9) remains separate in [PR #11](https://github.com/icex/ferestre/pull/11); this release
+Account-sharing [issue #9](https://github.com/amr0th/ferestre/issues/9) remains separate in [PR #11](https://github.com/amr0th/ferestre/pull/11); this release
 contains no separate Store/player account implementation. Other runtime/game
-qualification remains as documented in [0.1.9](https://github.com/icex/ferestre/blob/main/docs/RELEASE-0.1.9.md).
+qualification remains as documented in [0.1.9](https://github.com/amr0th/ferestre/blob/main/docs/RELEASE-0.1.9.md).

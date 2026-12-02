@@ -18,4 +18,4 @@ Isolated GUI tests cover mouse/controller Update, exact custom destinations, que
 
 A live comparison with the same Store account returned InvalidMsaTicketFormat from the original client, 113 library items from the fixed client, then the same error from the original client again. The local preview was confirmed working by the user. These checks do not establish completion of a new retail Minecraft update.
 
-The signed public runtime remains **11.0.20261023.1**. See the [0.1.18 release notes](https://github.com/icex/ferestre/releases/tag/v0.1.18) for previous runtime, retail-game and controller qualification.
+The signed public runtime remains **11.0.20261023.1**. See the [0.1.18 release notes](https://github.com/amr0th/ferestre/releases/tag/v0.1.18) for previous runtime, retail-game and controller qualification.

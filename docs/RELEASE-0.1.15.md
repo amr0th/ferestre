@@ -4,7 +4,7 @@ Fixes game installs and updates failing because Xbox rejects the sign-in ticket 
 
 The retry happens once, only after HTTP 400 for a delegation ticket. Successful requests and other errors keep their existing behavior. Proof-bound requests are signed again for the corrected body; stored credentials keep their original format.
 
-The AUR client package includes the same fix. This release uses the existing [runtime 11.0.20261023.1](https://github.com/icex/ferestre/releases/tag/runtime-11.0.20261023.1); no runtime update is needed for this fix.
+The AUR client package includes the same fix. This release uses the existing [runtime 11.0.20261023.1](https://github.com/amr0th/ferestre/releases/tag/runtime-11.0.20261023.1); no runtime update is needed for this fix.
 
 ## Verification
 

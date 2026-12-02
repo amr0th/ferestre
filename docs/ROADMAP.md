@@ -420,7 +420,7 @@ honestly marked as unproven rather than planned.
       [NEURAL-RENDERING.md](NEURAL-RENDERING.md).
 
 - [ ] **Fetch `nvngx_dlssnr.dll` from an installed Xbox package** through
-      `xodus-cli streaming --only <path>` (needs the `icex/xodus` fork
+      `xodus-cli streaming --only <path>` (needs the `amr0th/xodus` fork
       change). Today discovery only reads the files an install already
       decrypted, so a DLL kept encrypted on disk is skipped.
 
@@ -627,7 +627,7 @@ These are judgement calls, not engineering ones:
 3. **How the client is carried** — vendored, submodule, or a maintained fork —
    given upstream will not take these changes. Since 2026-09-14 it is a
    submodule (`third_party/xodus-cli`). Both it and Proton
-   (`third_party/xodus-proton`) now use maintained `icex` forks, with immutable
+   (`third_party/xodus-proton`) now use maintained `amr0th` forks, with immutable
    commits and nested source pins in [sources.lock.json](../sources.lock.json).
    Builds verify the pins and do not apply patch files. See [SOURCES.md](SOURCES.md).
 

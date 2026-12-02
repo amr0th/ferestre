@@ -1,4 +1,4 @@
-# Maintainer: the ferestre contributors <https://github.com/icex/ferestre>
+# Maintainer: the ferestre contributors <https://github.com/amr0th/ferestre>
 
 # The front end.
 #
@@ -18,7 +18,7 @@ pkgver=0.1.27
 pkgrel=1
 pkgdesc='Download and run the Microsoft Store and Xbox GDK titles you own, on Linux'
 arch=('x86_64')
-url='https://github.com/icex/ferestre'
+url='https://github.com/amr0th/ferestre'
 # Launcher and component licences; provenance is recorded in NOTICE and
 # sources.lock.json.
 license=('MIT' 'LGPL-2.1-or-later' 'GPL-3.0-only' 'BSD-3-Clause')
@@ -119,7 +119,7 @@ package() {
   # Desktop integration is shared with the AppImage, which owns these files.
   # A rename over there should not break the package, since the window is
   # still on PATH -- but it should be visible.
-  local id=io.github.icex.ferestre
+  local id=io.github.amr0th.ferestre
   if [[ -f packaging/appimage/$id.desktop ]]; then
     install -Dm644 "packaging/appimage/$id.desktop" \
       "$pkgdir/usr/share/applications/$id.desktop"

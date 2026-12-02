@@ -1,6 +1,6 @@
 use std::{env, fs, path::PathBuf, process::Command};
 
-const APP_ICON: &str = "../../packaging/icons/hicolor/scalable/apps/io.github.icex.ferestre.svg";
+const APP_ICON: &str = "../../packaging/icons/hicolor/scalable/apps/io.github.amr0th.ferestre.svg";
 
 fn main() {
     println!("cargo:rerun-if-changed=icons");
@@ -13,7 +13,7 @@ fn main() {
     icons.sort_unstable();
 
     let mut manifest =
-        String::from("<gresources><gresource prefix=\"/io/github/icex/ferestre/icons\">\n");
+        String::from("<gresources><gresource prefix=\"/io/github/amr0th/ferestre/icons\">\n");
     for path in icons {
         let path = path.to_str().expect("UTF-8 icon path");
         let name = path.strip_prefix("icons/").expect("icon filename");
@@ -22,7 +22,7 @@ fn main() {
         ));
     }
     manifest.push_str(&format!(
-        "  <file alias=\"scalable/apps/io.github.icex.ferestre.svg\">{APP_ICON}</file>\n"
+        "  <file alias=\"scalable/apps/io.github.amr0th.ferestre.svg\">{APP_ICON}</file>\n"
     ));
     manifest.push_str("</gresource></gresources>\n");
 

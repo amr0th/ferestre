@@ -79,7 +79,7 @@ import zlib
 
 DEMO_HOME = Path("/home/player")
 SCRATCH_ROOT = Path("/var/tmp/ferestre-readme-shots")
-APP_ID = "io.github.icex.ferestre.ReadmeShots"
+APP_ID = "io.github.amr0th.ferestre.ReadmeShots"
 SOCKET = "ferestre-readme-wayland"
 ACCOUNT = {"gamertag": "Player One", "xuid": "0000000000000000"}
 

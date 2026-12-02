@@ -13,7 +13,7 @@ spec=importlib.util.spec_from_file_location('source_pins', ROOT/'scripts/source-
 pins_module=importlib.util.module_from_spec(spec);spec.loader.exec_module(pins_module)
 
 class SourcePinsTests(unittest.TestCase):
-    def test_lock_requires_complete_commit_hashes_icex_forks_and_safe_paths(self):
+    def test_lock_requires_complete_commit_hashes_amr0th_forks_and_safe_paths(self):
         original=json.loads((ROOT/'sources.lock.json').read_text())
         for change in ('branch','url','path','missing'):
             with self.subTest(change=change),tempfile.TemporaryDirectory() as tmp:
@@ -49,7 +49,7 @@ class SourcePinsTests(unittest.TestCase):
             repo=Path(tmp)
             def git(*args):return subprocess.check_output(['git','-C',str(repo),*args],text=True).strip()
             git('init','--quiet');git('config','user.name','Test');git('config','user.email','test@example.invalid')
-            (repo/'.gitmodules').write_text('[submodule "wine"]\npath = wine\nurl = https://github.com/icex/wine.git\n[submodule "vkd3d-proton"]\npath = vkd3d-proton\nurl = https://github.com/icex/vkd3d-proton.git\n[submodule "dxvk"]\npath = dxvk\nurl = https://github.com/icex/dxvk.git\n')
+            (repo/'.gitmodules').write_text('[submodule "wine"]\npath = wine\nurl = https://github.com/amr0th/wine.git\n[submodule "vkd3d-proton"]\npath = vkd3d-proton\nurl = https://github.com/amr0th/vkd3d-proton.git\n[submodule "dxvk"]\npath = dxvk\nurl = https://github.com/amr0th/dxvk.git\n')
             git('add','.gitmodules')
             git('update-index','--add','--cacheinfo','160000,'+'a'*40+',wine')
             git('update-index','--add','--cacheinfo','160000,'+'b'*40+',vkd3d-proton')
@@ -58,9 +58,9 @@ class SourcePinsTests(unittest.TestCase):
             pins=pins_module.load();pins=copy.deepcopy(pins)
             pins['proton']['commit']=git('rev-parse','HEAD');pins['wine']['commit']='a'*40;pins['vkd3d-proton']['commit']='b'*40;pins['dxvk']['commit']='e'*40
             pins_module.verify_graph(pins,{'proton':repo})
-            pins['dxvk']['repository']='https://github.com/icex/other.git'
+            pins['dxvk']['repository']='https://github.com/amr0th/other.git'
             with self.assertRaisesRegex(ValueError,'dxvk repository'):pins_module.verify_graph(pins,{'proton':repo})
-            pins['dxvk']['repository']='https://github.com/icex/dxvk.git'
+            pins['dxvk']['repository']='https://github.com/amr0th/dxvk.git'
             pins['wine']['commit']='c'*40
             with self.assertRaisesRegex(ValueError,'gitlink'):pins_module.verify_graph(pins,{'proton':repo})
             pins['proton']['commit']='d'*40
@@ -98,7 +98,7 @@ class SourcePinsTests(unittest.TestCase):
         commit=re.search(r'^_commit=([0-9a-f]{40})$',recipe,re.M)[1]
         self.assertEqual(commit,pins['xodus']['commit'])
         info=(ROOT/'packaging/aur/ferestre-client/.SRCINFO').read_text()
-        self.assertIn('https://github.com/icex/xodus.git#commit='+commit,info)
+        self.assertIn('https://github.com/amr0th/xodus.git#commit='+commit,info)
         self.assertNotIn('.patch',info)
     def test_build_paths_use_fork_sources_without_patch_application(self):
         for name in ('.github/workflows/runtime.yml','.github/workflows/release.yml','.github/workflows/rust.yml','scripts/install-xodus-proton.sh','packaging/aur/ferestre-client/PKGBUILD'):

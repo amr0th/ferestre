@@ -3633,7 +3633,7 @@ fn installed_summary(record: &install::Record) -> String {
 /// GitHub's release feed is public. Runtime tags share the same repository as
 /// the small launcher releases, and `runtime::latest_release` filters the two
 /// deliberately rather than relying on a mutable "latest" link.
-const RELEASES_API: &str = "https://api.github.com/repos/icex/ferestre/releases";
+const RELEASES_API: &str = "https://api.github.com/repos/amr0th/ferestre/releases";
 
 /// How many pages of the release feed are read looking for a runtime. Launcher
 /// releases are frequent and runtime releases rare, so the newest runtime can
@@ -5779,7 +5779,7 @@ fn doctor_checks(paths: &Paths) -> Vec<Check> {
         Check::ok("supporting", "32-bit Linux loader available")
     } else {
         Check::fail("supporting", "32-bit Linux support is required")
-            .with_hint("install the 32-bit compatibility libraries: https://github.com/icex/ferestre/blob/main/docs/DEPENDENCIES.md")
+            .with_hint("install the 32-bit compatibility libraries: https://github.com/amr0th/ferestre/blob/main/docs/DEPENDENCIES.md")
     });
 
     match paths.xodus_cli().filter(|p| p.is_file()) {

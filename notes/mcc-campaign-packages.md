@@ -1,6 +1,6 @@
 # MCC campaign packages
 
-Issue [#22](https://github.com/icex/ferestre/issues/22) reports that MCC asks to
+Issue [#22](https://github.com/amr0th/ferestre/issues/22) reports that MCC asks to
 install Halo CE even after Ferestre has installed its content package.
 
 The full base package contains the campaign assets. The small Halo CE and
