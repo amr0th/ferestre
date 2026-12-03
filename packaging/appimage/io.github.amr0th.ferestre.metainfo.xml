@@ -74,6 +74,11 @@
   <content_rating type="oars-1.1"/>
 
   <releases>
+    <release version="0.1.31" date="2026-12-03">
+      <description>
+        <p>Saved games are kept in each game's prefix again; the separate saves folder setting is removed. Restoring and uploading cloud saves stay.</p>
+      </description>
+    </release>
     <release version="0.1.30" date="2026-12-03">
       <description>
         <p>Upload saves to the cloud sends a game's saves back to the Xbox account: only what changed on this computer, nothing in the cloud deleted, and a backup of every cloud copy it replaces.</p>
