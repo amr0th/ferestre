@@ -273,15 +273,28 @@ enum Cmd {
         command: NeuralCmd,
     },
 
-    /// List a title's Xbox cloud saves, or restore them into its prefix.
-    /// The cloud is only read; saves already in the prefix are moved aside.
+    /// List a title's Xbox cloud saves, restore them into its save folder, or
+    /// upload that folder. A restore only reads the cloud and moves the saves
+    /// already there aside; an upload never deletes anything in the cloud and
+    /// keeps a copy of what it replaces.
     CloudSaves {
         /// Product id or slug, as `ferestre titles` lists them.
         #[arg(value_name = "TITLE")]
         title: String,
-        /// Write them into the prefix the title runs in.
-        #[arg(long)]
+        /// Write them into the save folder the title runs with.
+        #[arg(long, conflicts_with = "upload")]
         restore: bool,
+        /// Send the save folder to the cloud: the saves changed here since the
+        /// last restore or upload.
+        #[arg(long)]
+        upload: bool,
+        /// With --upload: also send saves that changed both here and in the
+        /// cloud, replacing the cloud's copy (which is kept in a backup).
+        #[arg(long, requires = "upload")]
+        prefer_local: bool,
+        /// With --upload: only say what would be sent.
+        #[arg(long, requires = "upload")]
+        dry_run: bool,
     },
 
     /// Print the resolved XODUS_* paths.
@@ -470,7 +483,24 @@ fn dispatch(cli: &Cli) -> Result<ExitCode> {
         Cmd::InstallRuntime { allow_downgrade } => cmd_install_runtime(cli, *allow_downgrade),
         Cmd::InspectPackage { path } => cmd_inspect_package(cli, path),
         Cmd::Neural { command } => cmd_neural(cli, command),
-        Cmd::CloudSaves { title, restore } => cloud_saves::run(cli, title, *restore),
+        Cmd::CloudSaves {
+            title,
+            restore,
+            upload,
+            prefer_local,
+            dry_run,
+        } => {
+            use ferestre_core::cloud_saves::Mode;
+            let mode = match (restore, upload) {
+                (true, _) => Mode::Restore,
+                (_, true) => Mode::Upload {
+                    prefer_local: *prefer_local,
+                    dry_run: *dry_run,
+                },
+                _ => Mode::List,
+            };
+            cloud_saves::run(cli, title, mode)
+        }
         Cmd::Env => cmd_env(cli),
         Cmd::Version => cmd_version(cli),
     }

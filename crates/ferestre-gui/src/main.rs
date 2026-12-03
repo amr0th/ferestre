@@ -3666,11 +3666,17 @@ fn library_components(ui: &Ui, row: &LibraryRow, with_icon: bool) -> Components 
     // being replaced.
     if row.installed && !row.local && row.action != Action::Stop && row.action != Action::Installing
     {
-        let (ui, product_id, name) = (ui.clone(), row.product_id.clone(), row.name.clone());
+        let (restore_ui, product_id, name) = (ui.clone(), row.product_id.clone(), row.name.clone());
         item(
             "folder-remote-symbolic",
             "Restore cloud saves",
-            Box::new(move || confirm_cloud_restore(&ui, &product_id, &name)),
+            Box::new(move || confirm_cloud_restore(&restore_ui, &product_id, &name)),
+        );
+        let (ui, product_id, name) = (ui.clone(), row.product_id.clone(), row.name.clone());
+        item(
+            "document-send-symbolic",
+            "Upload saves to the cloud",
+            Box::new(move || plan_cloud_upload(&ui, &product_id, &name)),
         );
     }
     // Anything on disk can be removed, recipe or not -- and the rows that most
@@ -5846,6 +5852,154 @@ fn confirm_cloud_restore(ui: &Ui, product_id: &str, name: &str) {
             &["cloud-saves", &product_id, "--restore"],
             &format!("Restoring {name}'s cloud saves"),
         );
+    });
+    dialog.present(Some(&window));
+}
+
+/// Send a title's saves to the account's Xbox cloud.
+///
+/// `ferestre cloud-saves --upload --dry-run` says first what would go, and
+/// only that is offered. Nothing in the cloud is deleted. A save changed both
+/// here and in the cloud is kept as it is unless the person chooses to
+/// replace the cloud's copy, which is then downloaded to a backup first.
+fn plan_cloud_upload(ui: &Ui, product_id: &str, name: &str) {
+    let key = product_id.to_ascii_uppercase();
+    if ui.running.borrow().contains_key(&key) {
+        ui.toasts
+            .add_toast(toast(format!("Stop {name} before uploading its saves")));
+        return;
+    }
+    if !begin(ui, &format!("Checking {name}'s saves")) {
+        report_busy(ui);
+        return;
+    }
+    let ui = ui.clone();
+    let product_id = product_id.to_string();
+    let name = name.to_string();
+    glib::spawn_future_local(async move {
+        let product = product_id.clone();
+        let result = gio::spawn_blocking(move || {
+            let out = std::process::Command::new(cli_binary())
+                .args(["--json", "cloud-saves", &product, "--upload", "--dry-run"])
+                .stdin(std::process::Stdio::null())
+                .output()
+                .map_err(|e| e.to_string())?;
+            if !out.status.success() {
+                let stderr = String::from_utf8_lossy(&out.stderr);
+                let last = stderr.lines().rev().find(|l| !l.trim().is_empty());
+                return Err(last.unwrap_or("the check failed").trim().to_string());
+            }
+            serde_json::from_slice::<serde_json::Value>(&out.stdout).map_err(|e| e.to_string())
+        })
+        .await;
+        finish(&ui);
+        let plan = match result {
+            Ok(Ok(plan)) => plan,
+            Ok(Err(error)) => {
+                ui.toasts
+                    .add_toast(toast(format!("Could not check {name}'s saves: {error}")));
+                return;
+            }
+            Err(_) => {
+                ui.toasts
+                    .add_toast(toast(format!("Could not check {name}'s saves")));
+                return;
+            }
+        };
+        let count = |field: &str| plan[field].as_u64().unwrap_or(0);
+        confirm_cloud_upload(
+            &ui,
+            &product_id,
+            &name,
+            count("toUpload"),
+            count("conflicts"),
+            count("cloudNewer"),
+        );
+    });
+}
+
+fn confirm_cloud_upload(
+    ui: &Ui,
+    product_id: &str,
+    name: &str,
+    to_upload: u64,
+    conflicts: u64,
+    cloud_newer: u64,
+) {
+    let pick = |n: u64, one: &'static str, many: &'static str| if n == 1 { one } else { many };
+    let newer = (cloud_newer > 0).then(|| {
+        format!(
+            "{cloud_newer} {} newer in the cloud: Restore cloud saves brings {} here.",
+            pick(cloud_newer, "save is", "saves are"),
+            pick(cloud_newer, "it", "them"),
+        )
+    });
+    if to_upload == 0 && conflicts == 0 {
+        let mut message = format!("{name}'s saves are already in the cloud");
+        if let Some(newer) = &newer {
+            message = format!("Nothing to upload for {name}. {newer}");
+        }
+        ui.toasts.add_toast(toast(message));
+        return;
+    }
+    let mut body = Vec::new();
+    if to_upload > 0 {
+        body.push(format!(
+            "{to_upload} {} changed on this computer since the last restore or upload, \
+             and will be sent to your Xbox account's cloud.",
+            pick(to_upload, "save has", "saves have"),
+        ));
+    }
+    if conflicts > 0 {
+        body.push(format!(
+            "{conflicts} {} changed both here and in the cloud. {} kept as {} unless you \
+             replace the cloud's copies; those are downloaded to a backup folder first.",
+            pick(conflicts, "save has", "saves have"),
+            pick(conflicts, "It is", "They are"),
+            pick(conflicts, "it is", "they are"),
+        ));
+    }
+    if let Some(newer) = newer {
+        body.push(newer);
+    }
+    body.push("Nothing in the cloud is deleted.".to_string());
+    let dialog = adw::AlertDialog::new(
+        Some(&format!("Upload {name}'s saves?")),
+        Some(&body.join("\n\n")),
+    );
+    dialog.set_body_use_markup(false);
+    dialog.add_response("cancel", "Cancel");
+    if conflicts > 0 {
+        dialog.add_response("replace", "Replace Cloud Copies");
+        dialog.set_response_appearance("replace", adw::ResponseAppearance::Destructive);
+    }
+    if to_upload > 0 {
+        dialog.add_response("upload", "Upload");
+        dialog.set_response_appearance("upload", adw::ResponseAppearance::Suggested);
+    }
+    dialog.set_default_response(Some("cancel"));
+    dialog.set_close_response("cancel");
+    let window = ui.window.clone();
+    let ui = ui.clone();
+    let key = product_id.to_ascii_uppercase();
+    let product_id = product_id.to_string();
+    let name = name.to_string();
+    dialog.connect_response(None, move |_, response| {
+        let prefer_local = match response {
+            "upload" => false,
+            "replace" => true,
+            _ => return,
+        };
+        if ui.running.borrow().contains_key(&key) {
+            ui.toasts
+                .add_toast(toast(format!("Stop {name} before uploading its saves")));
+            return;
+        }
+        let mut args = vec!["cloud-saves", product_id.as_str(), "--upload"];
+        if prefer_local {
+            args.push("--prefer-local");
+        }
+        spawn_cli_tracked(&ui, &args, &format!("Uploading {name}'s saves"));
     });
     dialog.present(Some(&window));
 }

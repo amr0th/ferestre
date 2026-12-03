@@ -66,3 +66,19 @@ puts the account's Xbox cloud saves in the game's save folder: the prefix, or
 the chosen folder. Saves already there are moved to `<save root>-backups/<time>`,
 and the restore is recorded in `<save root>-sync` for later uploads. The
 restore only reads from the cloud.
+
+`ferestre cloud-saves TITLE --upload` (Upload saves to the cloud, in a game's
+menu) sends the game's save folder back to the account. For each save it
+compares the folder, the cloud and the record in `<save root>-sync`:
+
+- **Changed here only, or not in the cloud yet:** uploaded.
+- **The same on both sides:** left alone.
+- **Changed in the cloud only:** left alone. Restore to bring it here.
+- **Changed on both sides, or never synced and different:** a conflict. It is
+  kept as it is unless you pass `--prefer-local` (Replace Cloud Copies, in the
+  window).
+
+Nothing in the cloud is deleted. Before a cloud save is replaced, it is
+downloaded to `<save root>-backups/<time>-cloud`. `--dry-run` only says what
+would be sent, and the window always checks that first. The upload is refused
+while the game runs, and needs an Xodus client with `cloud-saves-upload-v1`.
