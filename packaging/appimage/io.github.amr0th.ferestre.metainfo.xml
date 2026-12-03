@@ -74,6 +74,13 @@
   <content_rating type="oars-1.1"/>
 
   <releases>
+    <release version="0.1.29" date="2026-12-03">
+      <description>
+        <p>Saved games can live in a folder of their own, chosen in Settings, so they survive a removed or rebuilt prefix.</p>
+        <p>Restore cloud saves puts an account's Xbox cloud saves where a game reads them.</p>
+        <p>The library loads and installs get their licence again after a change in Microsoft's Store device tickets.</p>
+      </description>
+    </release>
     <release version="0.1.28" date="2026-11-26">
       <description>
         <p>The compact sidebar shows square game artwork, count badges and a green marker beside running games.</p>
