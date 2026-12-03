@@ -61,6 +61,13 @@ You can also make it executable through your file manager's **Properties → Per
 ./ferestre.AppImage --appimage-extract-and-run
 ```
 
+Fedora users can install it from the dnf repository instead, and get each new release with `sudo dnf upgrade`:
+
+```sh
+sudo dnf config-manager addrepo --from-repofile=https://raw.githubusercontent.com/amr0th/ferestre-rpm/main/ferestre.repo
+sudo dnf install ferestre
+```
+
 Arch users can use the [AUR packages](packaging/aur/README.md). For source builds, see [CONTRIBUTING.md](CONTRIBUTING.md).
 
 ### 2. Set up the runtime and sign in

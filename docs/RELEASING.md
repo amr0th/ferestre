@@ -338,6 +338,33 @@ emptied when it grows past its cap or the disk runs low.
   10 GB. The launcher release does not use it: a tag cannot read a cache
   keyed to another job, and saving one per tag would only take space.
 
+## The dnf repository
+
+Fedora users install from https://github.com/amr0th/ferestre-rpm. That
+repository holds only signed metadata. The packages are the RPMs attached to
+the releases here, so it always lists the newest release.
+
+After a release has its RPM (`packaging/rpm/build-rpm.sh`), run:
+
+```sh
+git clone git@github.com:amr0th/ferestre-rpm.git /var/tmp/ferestre-rpm
+packaging/rpm/publish-repo.sh <version> /var/tmp/ferestre-rpm
+git -C /var/tmp/ferestre-rpm add -A
+git -C /var/tmp/ferestre-rpm commit -m "Ferestre <version>"
+git -C /var/tmp/ferestre-rpm push
+```
+
+The script signs the release's RPM and uploads it back in place of the
+unsigned one, which changes its SHA-256: put the new one in the release
+notes. It also rewrites `fedora/x86_64/repodata` and signs `repomd.xml`.
+
+The signing key is RSA 4096,
+`F770 AC42 CAF0 AB96 2B24 C42D D25D 6323 7A1A 84F2`, "Ferestre packages".
+It has no passphrase and lives only in `~/.local/share/ferestre/rpm-signing`
+(or `FERESTRE_RPM_GNUPGHOME`), with its revocation certificate in
+`openpgp-revocs.d`. Keep a copy of that folder offline. Without it no
+update can be signed that installed systems accept.
+
 ## Verifying a download by hand
 
 With the `RW...` public key from `signing.rs`:
