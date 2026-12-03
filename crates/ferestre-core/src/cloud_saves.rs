@@ -6,8 +6,7 @@
 //! everything it saved on Windows is still in the account's connected storage.
 //! A restore has the client read that storage (only read: nothing is uploaded
 //! or deleted) and write it in the layout the runtime opens, under the package's
-//! `SystemAppData\wgs`, or in the title's saves folder when the settings name
-//! one (see [`crate::saves_location`]). Any save folder already there for the
+//! `SystemAppData\wgs`. Any save folder already there for the
 //! title is moved, whole, to `wgs-backups/<time>` beside it rather than
 //! overwritten.
 //!
@@ -15,7 +14,7 @@
 //! xodus-cli `saves --from`): only containers that changed here since the last
 //! restore or upload, nothing in the cloud deleted, a container changed on
 //! both sides left alone unless the local copy is preferred, and every cloud
-//! copy that is replaced first downloaded to `<save root>-backups`.
+//! copy that is replaced first downloaded to `wgs-backups`.
 //!
 //! The launcher holds no token and does not know the package family name: it
 //! hands the client the path with `{PFN}` in it, and Xbox fills that in.
@@ -56,9 +55,9 @@ pub fn wgs_template(prefix: &Path) -> PathBuf {
 pub enum Mode {
     /// List what is in the cloud; nothing is written anywhere.
     List,
-    /// Write the cloud's saves into the save folder.
+    /// Write the cloud's saves into the prefix.
     Restore,
-    /// Send the save folder to the cloud. A dry run only says what would go.
+    /// Send the prefix's saves to the cloud. A dry run only says what would go.
     Upload { prefer_local: bool, dry_run: bool },
 }
 
@@ -73,8 +72,6 @@ pub struct Request<'a> {
     /// it, and after zero otherwise.
     pub local_xuid: Option<&'a str>,
     pub mode: Mode,
-    /// The title's saves folder outside the prefix, if it has one.
-    pub saves_root: Option<&'a Path>,
 }
 
 pub fn command(client: impl AsRef<OsStr>, request: &Request) -> Command {
@@ -86,10 +83,7 @@ pub fn command(client: impl AsRef<OsStr>, request: &Request) -> Command {
     command
         .arg("--local-xuid")
         .arg(request.local_xuid.filter(|x| !x.is_empty()).unwrap_or("0"));
-    let root = match request.saves_root {
-        Some(root) => root.to_path_buf(),
-        None => wgs_template(request.prefix),
-    };
+    let root = wgs_template(request.prefix);
     match request.mode {
         Mode::List => {
             command.arg("--dry-run");
@@ -204,7 +198,6 @@ mod tests {
                 prefix: Path::new("/g/players/ns/dune-proton"),
                 local_xuid: None,
                 mode: Mode::Restore,
-                saves_root: None,
             },
         );
         assert_eq!(
@@ -236,7 +229,6 @@ mod tests {
                 prefix: Path::new("/g/x"),
                 local_xuid: Some("0009abcd12345678"),
                 mode: Mode::List,
-                saves_root: None,
             },
         );
         let args = args(&command);
@@ -247,25 +239,8 @@ mod tests {
     }
 
     #[test]
-    fn a_saves_folder_is_where_a_restore_goes() {
-        let command = command(
-            "xodus-cli",
-            &Request {
-                player: None,
-                game_dir: Path::new("/games/x"),
-                prefix: Path::new("/g/x"),
-                local_xuid: None,
-                mode: Mode::Restore,
-                saves_root: Some(Path::new("/s/x")),
-            },
-        );
-        let args = args(&command);
-        assert_eq!(args[args.len() - 2..], ["--to", "/s/x"]);
-    }
-
-    #[test]
     fn an_upload_reads_the_save_folder() {
-        let request = |prefer_local, dry_run, saves_root| Request {
+        let request = |prefer_local, dry_run| Request {
             player: None,
             game_dir: Path::new("/games/x"),
             prefix: Path::new("/g/x"),
@@ -274,9 +249,8 @@ mod tests {
                 prefer_local,
                 dry_run,
             },
-            saves_root,
         };
-        let plain = args(&command("xodus-cli", &request(false, false, None)));
+        let plain = args(&command("xodus-cli", &request(false, false)));
         assert_eq!(
             plain[plain.len() - 2..],
             [
@@ -287,14 +261,8 @@ mod tests {
         assert!(!plain.contains(&"--to".to_string()));
         assert!(!plain.contains(&"--dry-run".to_string()));
         assert!(!plain.contains(&"--prefer-local".to_string()));
-        let both = args(&command(
-            "xodus-cli",
-            &request(true, true, Some(Path::new("/s/x"))),
-        ));
-        assert_eq!(
-            both[both.len() - 4..],
-            ["--from", "/s/x", "--prefer-local", "--dry-run"]
-        );
+        let both = args(&command("xodus-cli", &request(true, true)));
+        assert_eq!(both[both.len() - 2..], ["--prefer-local", "--dry-run"]);
     }
 
     #[test]

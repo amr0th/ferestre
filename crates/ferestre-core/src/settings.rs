@@ -2,9 +2,8 @@
 //!
 //! Today `[dlssnr] dll-url`, the one place a download URL for
 //! `nvngx_dlssnr.dll` may come from besides [`DLL_URL_ENV`] (this repository
-//! never holds such a URL), `[dlssnr] menu-key`, the key that opens
-//! DLSSNR-AMD's NR Control menu in every game, and `[saves] location`, where
-//! Xbox titles keep their saved games (see [`crate::saves_location`]).
+//! never holds such a URL), and `[dlssnr] menu-key`, the key that opens
+//! DLSSNR-AMD's NR Control menu in every game.
 //!
 //! The file is edited as a plain TOML table, so tables and keys this build
 //! does not know survive a write.
@@ -111,7 +110,7 @@ pub fn set_dlssnr_menu_key(config_dir: &Path, key: Option<&str>) -> Result<()> {
     if let Some(key) = key {
         check_menu_key(key)?;
     }
-    set(config_dir, TABLE, MENU_KEY, key)
+    set(config_dir, MENU_KEY, key)
 }
 
 /// Set or, with `None`, remove `[dlssnr] dll-url`. Only `https://` URLs.
@@ -119,78 +118,24 @@ pub fn set_dlssnr_dll_url(config_dir: &Path, url: Option<&str>) -> Result<()> {
     if let Some(url) = url {
         check_https(url)?;
     }
-    set(config_dir, TABLE, DLL_URL, url)
+    set(config_dir, DLL_URL, url)
 }
 
-const SAVES_TABLE: &str = "saves";
-const SAVES_LOCATION: &str = "location";
-const IN_PREFIX: &str = "prefix";
-
-/// `[saves] location`: `"prefix"`, or an absolute folder. `None` when the
-/// person has not chosen yet, which the window asks about; everything else
-/// keeps saves in the prefix until then.
-pub fn saves_location(config_dir: &Path) -> Result<Option<crate::saves_location::Location>> {
-    use crate::saves_location::Location;
-    let table = read(config_dir)?;
-    let Some(value) = table.get(SAVES_TABLE).and_then(|t| t.get(SAVES_LOCATION)) else {
-        return Ok(None);
-    };
-    let path = file(config_dir);
-    let text = value.as_str().ok_or_else(|| {
-        anyhow!(
-            "{}: [{SAVES_TABLE}] {SAVES_LOCATION} is not a string",
-            path.display()
-        )
-    })?;
-    if text == IN_PREFIX {
-        return Ok(Some(Location::Prefix));
-    }
-    crate::saves_location::check_folder(Path::new(text))
-        .map_err(|e| anyhow!("{}: [{SAVES_TABLE}] {SAVES_LOCATION}: {e}", path.display()))?;
-    Ok(Some(Location::Folder(PathBuf::from(text))))
-}
-
-/// Record where saves go. Moving the saves already somewhere else is
-/// [`crate::saves_location`]'s job, not this.
-pub fn set_saves_location(
-    config_dir: &Path,
-    location: &crate::saves_location::Location,
-) -> Result<()> {
-    use crate::saves_location::Location;
-    let value = match location {
-        Location::Prefix => IN_PREFIX.to_string(),
-        Location::Folder(folder) => {
-            crate::saves_location::check_folder(folder)?;
-            folder
-                .to_str()
-                .ok_or_else(|| anyhow!("{} is not UTF-8", folder.display()))?
-                .to_string()
-        }
-    };
-    set(config_dir, SAVES_TABLE, SAVES_LOCATION, Some(&value))
-}
-
-/// Set or, with `None`, remove one key of a table, keeping the rest.
-fn set(config_dir: &Path, table_name: &str, name: &str, value: Option<&str>) -> Result<()> {
+/// Set or, with `None`, remove one key of `[dlssnr]`, keeping the rest.
+fn set(config_dir: &Path, name: &str, value: Option<&str>) -> Result<()> {
     let mut table = read(config_dir)?;
     match value {
         Some(value) => {
             let section = table
-                .entry(table_name)
+                .entry(TABLE)
                 .or_insert_with(|| toml::Value::Table(toml::Table::new()));
             let Some(section) = section.as_table_mut() else {
-                bail!(
-                    "{}: {table_name} is not a table",
-                    file(config_dir).display()
-                );
+                bail!("{}: {TABLE} is not a table", file(config_dir).display());
             };
             section.insert(name.into(), toml::Value::String(value.into()));
         }
         None => {
-            let now_empty = match table
-                .get_mut(table_name)
-                .and_then(toml::Value::as_table_mut)
-            {
+            let now_empty = match table.get_mut(TABLE).and_then(toml::Value::as_table_mut) {
                 Some(section) => {
                     section.remove(name);
                     section.is_empty()
@@ -198,7 +143,7 @@ fn set(config_dir: &Path, table_name: &str, name: &str, value: Option<&str>) -> 
                 None => false,
             };
             if now_empty {
-                table.remove(table_name);
+                table.remove(TABLE);
             }
         }
     }
@@ -293,27 +238,6 @@ mod tests {
         set_dlssnr_menu_key(c, None).unwrap();
         assert_eq!(dlssnr_menu_key(c).unwrap(), "Ctrl+Y");
         assert!(file_dlssnr_dll_url(c).unwrap().is_some());
-    }
-
-    #[test]
-    fn the_saves_location_is_unset_until_chosen() {
-        use crate::saves_location::Location;
-        let dir = tempfile::tempdir().unwrap();
-        let config = dir.path();
-        assert_eq!(saves_location(config).unwrap(), None);
-        set_dlssnr_menu_key(config, Some("F7")).unwrap();
-        set_saves_location(config, &Location::Prefix).unwrap();
-        assert_eq!(saves_location(config).unwrap(), Some(Location::Prefix));
-        let folder = config.join("Saves");
-        set_saves_location(config, &Location::Folder(folder.clone())).unwrap();
-        assert_eq!(
-            saves_location(config).unwrap(),
-            Some(Location::Folder(folder))
-        );
-        assert_eq!(dlssnr_menu_key(config).unwrap(), "F7");
-        assert!(set_saves_location(config, &Location::Folder("relative".into())).is_err());
-        std::fs::write(config.join(FILE), "[saves]\nlocation = \"rel\"\n").unwrap();
-        assert!(saves_location(config).is_err());
     }
 
     #[test]

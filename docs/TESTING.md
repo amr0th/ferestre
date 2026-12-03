@@ -79,14 +79,9 @@ private X server and D-Bus session, as CI does:
 
 ```sh
 cargo build -p ferestre-gui -p ferestre-cli
-FERESTRE_TEST_SKIP_SAVES_QUESTION=1 \
 xvfb-run -a --server-args='-screen 0 1280x900x24 -noreset' \
     dbus-run-session -- python3 tests/gui_smoke.py
 ```
-
-`FERESTRE_TEST_SKIP_SAVES_QUESTION` stops the window from asking where saved
-games go, a question it asks at start in every empty configuration (see
-[SAVES.md](SAVES.md)). `run_gui_ci.py` sets it.
 
 **`tests/run_gui_ci.py`** runs them the way CI's `gui` job does. Each test in
 `tests/gui_ci.json` gets its own Xvfb (a free display picked by Xvfb itself,

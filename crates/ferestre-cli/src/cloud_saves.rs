@@ -1,5 +1,5 @@
 //! `ferestre cloud-saves`: list a title's Xbox cloud saves, restore them into
-//! the save folder the title runs with, or upload that folder.
+//! the prefix the title runs in, or upload the saves in that prefix.
 //!
 //! The prefix is chosen the way a launch chooses it, the Player's own when
 //! account roles name one, so the saves land where the game will look, and
@@ -57,19 +57,14 @@ pub fn run(cli: &Cli, title: &str, mode: Mode) -> Result<ExitCode> {
     }
     let player = presence::player(&profiles, roles.as_ref()).map(|p| p.id.clone());
 
-    let saves_root = ferestre_core::saves_location::root_for(&paths, &prefix)?;
     let writes = match mode {
         Mode::List => false,
         Mode::Restore => true,
         Mode::Upload { dry_run, .. } => !dry_run,
     };
-    if mode == Mode::Restore
-        && saves_root.is_none()
-        && !prefix.join("pfx/drive_c/users/steamuser").is_dir()
-    {
+    if mode == Mode::Restore && !prefix.join("pfx/drive_c/users/steamuser").is_dir() {
         // Wine sets a prefix up on first start; saves written before that
-        // would make a half-made prefix look like a finished one. Saves kept
-        // outside the prefix do not have that problem.
+        // would make a half-made prefix look like a finished one.
         bail!(
             "Start {} once first, so its prefix exists, then restore its cloud saves.",
             recipe.title.name
@@ -81,12 +76,6 @@ pub fn run(cli: &Cli, title: &str, mode: Mode) -> Result<ExitCode> {
         let images = running::running_in(&prefix.join("pfx"));
         if !images.is_empty() {
             bail!("{}", running::refusal(&recipe.title.name, &images));
-        }
-        // Saves still in the prefix go to the folder first, as a launch would
-        // move them: a restore then moves them aside there as it would in the
-        // prefix, and an upload sends what the game will read next.
-        if let Some(root) = &saves_root {
-            crate::report_adopted(&prefix, root)?;
         }
     }
 
@@ -100,7 +89,6 @@ pub fn run(cli: &Cli, title: &str, mode: Mode) -> Result<ExitCode> {
             prefix: &prefix,
             local_xuid,
             mode,
-            saves_root: saves_root.as_deref(),
         },
     );
     let output = command
@@ -145,10 +133,7 @@ pub fn run(cli: &Cli, title: &str, mode: Mode) -> Result<ExitCode> {
         report.latest.as_deref().unwrap_or("at an unknown time")
     );
     if report.restored {
-        println!(
-            "Restored into {}.",
-            saves_root.as_deref().unwrap_or(&prefix).display()
-        );
+        println!("Restored into {}.", prefix.display());
         if let Some(backup) = &report.backup {
             println!(
                 "The saves that were there are kept in {}.",
@@ -156,7 +141,7 @@ pub fn run(cli: &Cli, title: &str, mode: Mode) -> Result<ExitCode> {
             );
         }
     } else if mode == Mode::List {
-        println!("Nothing was written. Pass --restore to put them in the game's save folder.");
+        println!("Nothing was written. Pass --restore to put them in the game's prefix.");
     }
     Ok(ExitCode::SUCCESS)
 }

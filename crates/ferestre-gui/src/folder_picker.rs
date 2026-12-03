@@ -4,15 +4,14 @@ use super::*;
 /// What the browser picks: a folder, or a file with one of these extensions.
 #[derive(Clone, Copy)]
 enum Pick {
-    /// A folder, under this dialog title.
-    Folder(&'static str),
+    Folder,
     File(&'static [&'static str]),
 }
 
 impl Pick {
     fn title(self) -> &'static str {
         match self {
-            Pick::Folder(title) => title,
+            Pick::Folder => "Choose library folder",
             Pick::File(_) => "Choose the game's program",
         }
     }
@@ -21,7 +20,7 @@ impl Pick {
     /// compared without case.
     fn lists_file(self, name: &str) -> bool {
         match self {
-            Pick::Folder(_) => false,
+            Pick::Folder => false,
             Pick::File(extensions) => Path::new(name)
                 .extension()
                 .and_then(|e| e.to_str())
@@ -31,12 +30,7 @@ impl Pick {
 }
 
 pub fn open(ui: &Ui, target: &gtk::Editable) {
-    browse_dialog(ui, target, Pick::Folder("Choose library folder"));
-}
-
-/// The folder browser under another title.
-pub fn open_titled(ui: &Ui, target: &gtk::Editable, title: &'static str) {
-    browse_dialog(ui, target, Pick::Folder(title));
+    browse_dialog(ui, target, Pick::Folder);
 }
 
 /// The same browser, choosing a file whose extension is one of `extensions`
@@ -175,7 +169,7 @@ fn browse_dialog(ui: &Ui, target: &gtk::Editable, pick: Pick) {
                         }
                     }
                     Ok(Ok(_)) => folders.append(&gtk::Label::new(Some(match pick {
-                        Pick::Folder(_) => "No subfolders",
+                        Pick::Folder => "No subfolders",
                         Pick::File(_) => "No subfolders or programs here",
                     }))),
                     _ => folders.append(&gtk::Label::new(Some(
@@ -230,7 +224,7 @@ fn browse_dialog(ui: &Ui, target: &gtk::Editable, pick: Pick) {
     }
     responses.append(&cancel);
     // A file is chosen by pressing it; there is no folder to use.
-    if matches!(pick, Pick::Folder(_)) {
+    if matches!(pick, Pick::Folder) {
         responses.append(&select);
     }
     page.append(&responses);
@@ -240,7 +234,7 @@ fn browse_dialog(ui: &Ui, target: &gtk::Editable, pick: Pick) {
     });
     browse(initial);
     dialog.set_child(Some(&page));
-    if matches!(pick, Pick::Folder(_)) {
+    if matches!(pick, Pick::Folder) {
         dialog.set_focus(Some(&select));
     }
     dialog.present(Some(&ui.window));

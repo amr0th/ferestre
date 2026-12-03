@@ -178,11 +178,6 @@ pub struct Options {
 
     /// Overrides the prefix, from the recipe's `install.prefix-env`.
     pub prefix_dir: Option<PathBuf>,
-
-    /// Where the title keeps its saves when not in the prefix, handed to the
-    /// runtime as [`crate::saves_location::ENV`]; see
-    /// [`crate::saves_location`].
-    pub saves_root: Option<PathBuf>,
 }
 
 /// A process to start: everything, and nothing more.
@@ -324,12 +319,6 @@ pub fn plan(recipe: &Recipe, dirs: &Dirs, options: &Options) -> Plan {
 
     if let Some(xuid) = &options.xuid {
         env_set.insert("XGR_XUID".into(), xuid.clone());
-    }
-    if let Some(root) = &options.saves_root {
-        env_set.insert(
-            crate::saves_location::ENV.into(),
-            crate::saves_location::wine_path(root),
-        );
     }
 
     // Last, so a recipe can override anything above it. That is deliberate: the
@@ -693,21 +682,6 @@ summary = "Runs."
         assert_eq!(plan.get("XODUS_CLI_DIR"), Some("/opt/xodus"));
         assert_eq!(plan.get("XODUS_PROTON_DIR"), Some("/compat/xodus"));
         assert_eq!(plan.get("XODUS_STEAM_DIR"), Some("/steam"));
-    }
-
-    #[test]
-    fn a_saves_folder_reaches_the_runtime_as_a_windows_path() {
-        let without = plan(&recipe(""), &dirs(), &Options::default());
-        assert_eq!(without.get("XGR_WGS_ROOT"), None);
-        let options = Options {
-            saves_root: Some("/home/me/Saves/dune-proton".into()),
-            ..Options::default()
-        };
-        let with = plan(&recipe(""), &dirs(), &options);
-        assert_eq!(
-            with.get("XGR_WGS_ROOT"),
-            Some("Z:\\home\\me\\Saves\\dune-proton")
-        );
     }
 
     #[test]

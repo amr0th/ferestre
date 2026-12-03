@@ -43,7 +43,6 @@ pub mod related;
 pub mod relocation;
 pub mod running;
 pub mod runtime;
-pub mod saves_location;
 pub mod sdl;
 pub mod settings;
 pub mod signing;

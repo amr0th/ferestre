@@ -37,7 +37,6 @@ mod page_fit;
 mod presence_ui;
 mod progress;
 mod queue_ui;
-mod saves_ui;
 mod sidebar;
 mod state;
 mod stop;
@@ -1170,7 +1169,6 @@ fn build_ui(app: &adw::Application) {
         sidebar::set_compact(&ui, true);
     }
     window.present();
-    saves_ui::ask_if_unset(&ui);
     controller::install(&ui);
     app_updates::refresh(&ui, false);
     let update_checks = ui.clone();
@@ -1880,7 +1878,6 @@ fn render_runtime(ui: &Ui, page: &gtk::Box) {
     page.append(&group);
     if let Some(paths) = model.paths.clone() {
         drop(model);
-        page.append(&saves_ui::settings_group(ui, &paths));
         page.append(&neural_ui::settings_group(ui, &paths));
     }
 }

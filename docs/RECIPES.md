@@ -138,9 +138,7 @@ scripts/launch-exp33.sh
   `exp33-proton/pfx/drive_c/users/steamuser/AppData/Local/Packages/KeplerInteractive.Expedition33_ymj30pw7xe604/SystemAppData/wgs`.
   Existing save folders are found by their SCID suffix whatever XUID prefix they
   carry; set `XGR_XUID=<the 16-hex prefix of your Windows save folders>` so new
-  saves are named identically and can be copied back. With a saved games
-  folder chosen in Settings, copy it to `<that folder>/exp33-proton` instead
-  (see [SAVES.md](SAVES.md)).
+  saves are named identically and can be copied back.
 - Video plays for real (not colour bars) because the launcher prefers the
   system ffmpeg and demotes Proton's placeholder converter; see README.
 - Steam shortcut: point a non-Steam game at `scripts/launch-exp33.sh`.
@@ -221,9 +219,7 @@ the previous startup and installation failures:
 **Restoring Windows saves:** with the game stopped, copy the existing WGS tree
 from `%LOCALAPPDATA%\Packages\<package-family>\SystemAppData\wgs` into
 `$FH5_PREFIX/pfx/drive_c/users/steamuser/AppData/Local/Packages/<package-family>/SystemAppData/wgs`.
-`FH5_PREFIX` defaults to `$XODUS_GAMES_DIR/fh5-proton`. With a saved games
-folder chosen in Settings, copy the tree to the game's folder there instead
-(see [SAVES.md](SAVES.md)). Preserve the container
+`FH5_PREFIX` defaults to `$XODUS_GAMES_DIR/fh5-proton`. Preserve the container
 layout and the save-folder SCID suffix; patch 0011 resolves Forza's zero
 configuration argument to the title's own SCID so that matching folders are
 found. The confirmed restoration used a read-only source backup and a local
