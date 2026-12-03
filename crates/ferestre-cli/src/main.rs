@@ -1719,6 +1719,15 @@ fn prepare_launch(
             ));
         }
     }
+    // Only Xbox titles: the runtime's save root means nothing to a local game.
+    let saves_root = if local {
+        None
+    } else {
+        ferestre_core::saves_location::root_for(paths, &prefix)?
+    };
+    if let (Some(root), false) = (&saves_root, request.dry_run) {
+        report_adopted(&prefix, root)?;
+    }
     let options = launch::Options {
         steam_integration: request.steam,
         xuid: paths
@@ -1727,6 +1736,7 @@ fn prepare_launch(
             .map(str::to_string),
         game_dir: Some(paths.install_dir(&recipe)?),
         prefix_dir: Some(prefix),
+        saves_root,
     };
     let mut plan = launch::plan(&recipe, &dirs, &options);
     if !own_xuid {
@@ -6376,6 +6386,23 @@ const WINDOW_LAUNCH_TAG: &str = "FERESTRE_LAUNCH_ID";
 /// because the running copy may still be writing to it -- and, for a launch
 /// the window did not start and no terminal shows, sent to the desktop as a
 /// notification.
+/// Move a title's saves out of its prefix into its saves folder, and say what
+/// happened. Not moving them is not an error: the title then starts from the
+/// saves already in the folder, and the person is told where the others are.
+pub(crate) fn report_adopted(prefix: &Path, root: &Path) -> Result<()> {
+    use ferestre_core::saves_location::{adopt, Adopted};
+    match adopt(prefix, root)? {
+        Adopted::Nothing => {}
+        Adopted::Moved(from) => eprintln!(
+            ":: moved the saved games from {} to {}",
+            from.display(),
+            root.display()
+        ),
+        Adopted::Kept(why) => eprintln!(":: saved games not moved: {why}"),
+    }
+    Ok(())
+}
+
 fn already_running(paths: &Paths, recipe: &Recipe, message: String) -> anyhow::Error {
     if let Ok(log) = paths.log_file(recipe) {
         let appended = std::fs::OpenOptions::new()

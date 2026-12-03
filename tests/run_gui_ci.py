@@ -93,6 +93,9 @@ def run_one(test, binary, dbus_config, timeout, work):
             env.pop('WAYLAND_DISPLAY', None)
             env.setdefault('GDK_BACKEND', 'x11')
             env.setdefault('GSK_RENDERER', 'cairo')
+            # The start-up question about where saved games go would cover the
+            # window in every test's empty configuration.
+            env.setdefault('FERESTRE_TEST_SKIP_SAVES_QUESTION', '1')
             dbus = ['dbus-run-session']
             if dbus_config:
                 dbus += ['--config-file', dbus_config]

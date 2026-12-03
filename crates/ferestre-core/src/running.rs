@@ -137,6 +137,32 @@ fn in_own_namespaces(proc_root: &Path, dir: &Path) -> bool {
 /// Every Windows process of `uid` running in `prefix` in the caller's own
 /// namespaces, read from `proc_root` (`/proc`, or a fixture in a test).
 pub fn processes_in(proc_root: &Path, uid: u32, prefix: &Path) -> Vec<WineProcess> {
+    processes_where(proc_root, uid, |env| {
+        env.iter()
+            .any(|(key, value)| key == "WINEPREFIX" && same_dir(Path::new(value), prefix))
+    })
+}
+
+/// The titles keeping their saves under `folder` that are running now: their
+/// processes carry [`crate::saves_location::ENV`] pointing into it. Moving
+/// that folder under them would lose what they write next.
+pub fn using_saves_folder(folder: &Path) -> Vec<String> {
+    let wine = crate::saves_location::wine_path(folder).to_ascii_lowercase();
+    let found = processes_where(Path::new("/proc"), own_uid(), |env| {
+        env.iter().any(|(key, value)| {
+            let value = value.to_string_lossy().to_ascii_lowercase();
+            key == crate::saves_location::ENV
+                && (value == wine || value.starts_with(&format!("{wine}\\")))
+        })
+    });
+    title_images(&found)
+}
+
+fn processes_where(
+    proc_root: &Path,
+    uid: u32,
+    wanted: impl Fn(&[(OsString, OsString)]) -> bool,
+) -> Vec<WineProcess> {
     let Ok(entries) = std::fs::read_dir(proc_root) else {
         return Vec::new();
     };
@@ -152,10 +178,7 @@ pub fn processes_in(proc_root: &Path, uid: u32, prefix: &Path) -> Vec<WineProces
             // every process before its environment, which can be long, is read.
             let image = image_name(&std::fs::read(dir.join("cmdline")).ok()?)?;
             let env = environment(&std::fs::read(dir.join("environ")).ok()?);
-            let in_prefix = env
-                .iter()
-                .any(|(key, value)| key == "WINEPREFIX" && same_dir(Path::new(value), prefix));
-            if !in_prefix || !in_own_namespaces(proc_root, &dir) {
+            if !wanted(&env) || !in_own_namespaces(proc_root, &dir) {
                 return None;
             }
             Some(WineProcess { pid, image, env })

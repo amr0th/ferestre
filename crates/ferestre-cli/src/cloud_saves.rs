@@ -51,10 +51,12 @@ pub fn run(cli: &Cli, title: &str, restore: bool) -> Result<ExitCode> {
     }
     let player = presence::player(&profiles, roles.as_ref()).map(|p| p.id.clone());
 
+    let saves_root = ferestre_core::saves_location::root_for(&paths, &prefix)?;
     if restore {
         // Wine sets a prefix up on first start; saves written before that
-        // would make a half-made prefix look like a finished one.
-        if !prefix.join("pfx/drive_c/users/steamuser").is_dir() {
+        // would make a half-made prefix look like a finished one. Saves kept
+        // outside the prefix do not have that problem.
+        if saves_root.is_none() && !prefix.join("pfx/drive_c/users/steamuser").is_dir() {
             bail!(
                 "Start {} once first, so its prefix exists, then restore its cloud saves.",
                 recipe.title.name
@@ -63,6 +65,12 @@ pub fn run(cli: &Cli, title: &str, restore: bool) -> Result<ExitCode> {
         let images = running::running_in(&prefix.join("pfx"));
         if !images.is_empty() {
             bail!("{}", running::refusal(&recipe.title.name, &images));
+        }
+        // Saves still in the prefix go to the folder first: the restore then
+        // moves them aside there as it would in the prefix, and nothing is
+        // left behind that the game no longer reads.
+        if let Some(root) = &saves_root {
+            crate::report_adopted(&prefix, root)?;
         }
     }
 
@@ -76,6 +84,7 @@ pub fn run(cli: &Cli, title: &str, restore: bool) -> Result<ExitCode> {
             prefix: &prefix,
             local_xuid,
             restore,
+            saves_root: saves_root.as_deref(),
         },
     );
     let output = command
@@ -113,7 +122,10 @@ pub fn run(cli: &Cli, title: &str, restore: bool) -> Result<ExitCode> {
         report.latest.as_deref().unwrap_or("at an unknown time")
     );
     if report.restored {
-        println!("Restored into {}.", prefix.display());
+        println!(
+            "Restored into {}.",
+            saves_root.as_deref().unwrap_or(&prefix).display()
+        );
         if let Some(backup) = &report.backup {
             println!(
                 "The saves that were there are kept in {}.",

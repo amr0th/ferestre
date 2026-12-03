@@ -5,8 +5,10 @@
 //! everything it saved on Windows is still in the account's connected storage.
 //! The client reads that storage (only reads: nothing is uploaded or deleted)
 //! and writes it in the layout the runtime opens, under the package's
-//! `SystemAppData\wgs`. Any save folder already there for the title is moved,
-//! whole, to `wgs-backups/<time>` beside it rather than overwritten.
+//! `SystemAppData\wgs`, or in the title's saves folder when the settings name
+//! one (see [`crate::saves_location`]). Any save folder already there for the
+//! title is moved, whole, to `wgs-backups/<time>` beside it rather than
+//! overwritten.
 //!
 //! The launcher holds no token and does not know the package family name: it
 //! hands the client the path with `{PFN}` in it, and Xbox fills that in.
@@ -52,6 +54,8 @@ pub struct Request<'a> {
     pub local_xuid: Option<&'a str>,
     /// False only lists what is in the cloud.
     pub restore: bool,
+    /// The title's saves folder outside the prefix, if it has one.
+    pub saves_root: Option<&'a Path>,
 }
 
 pub fn command(client: impl AsRef<OsStr>, request: &Request) -> Command {
@@ -64,7 +68,10 @@ pub fn command(client: impl AsRef<OsStr>, request: &Request) -> Command {
         .arg("--local-xuid")
         .arg(request.local_xuid.filter(|x| !x.is_empty()).unwrap_or("0"));
     if request.restore {
-        command.arg("--to").arg(wgs_template(request.prefix));
+        match request.saves_root {
+            Some(root) => command.arg("--to").arg(root),
+            None => command.arg("--to").arg(wgs_template(request.prefix)),
+        };
     } else {
         command.arg("--dry-run");
     }
@@ -102,6 +109,7 @@ mod tests {
                 prefix: Path::new("/g/players/ns/dune-proton"),
                 local_xuid: None,
                 restore: true,
+                saves_root: None,
             },
         );
         assert_eq!(
@@ -133,6 +141,7 @@ mod tests {
                 prefix: Path::new("/g/x"),
                 local_xuid: Some("0009abcd12345678"),
                 restore: false,
+                saves_root: None,
             },
         );
         let args = args(&command);
@@ -140,6 +149,23 @@ mod tests {
         assert!(args.contains(&"--dry-run".to_string()));
         assert!(!args.contains(&"--to".to_string()));
         assert!(args.contains(&"0009abcd12345678".to_string()));
+    }
+
+    #[test]
+    fn a_saves_folder_is_where_a_restore_goes() {
+        let command = command(
+            "xodus-cli",
+            &Request {
+                player: None,
+                game_dir: Path::new("/games/x"),
+                prefix: Path::new("/g/x"),
+                local_xuid: None,
+                restore: true,
+                saves_root: Some(Path::new("/s/x")),
+            },
+        );
+        let args = args(&command);
+        assert_eq!(args[args.len() - 2..], ["--to", "/s/x"]);
     }
 
     #[test]
