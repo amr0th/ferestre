@@ -22,6 +22,7 @@
 //!     the rule `tools/xsts_probe.py` already follows.
 
 mod cancel;
+mod cloud_saves;
 mod presence;
 mod self_update;
 
@@ -272,6 +273,17 @@ enum Cmd {
         command: NeuralCmd,
     },
 
+    /// List a title's Xbox cloud saves, or restore them into its prefix.
+    /// The cloud is only read; saves already in the prefix are moved aside.
+    CloudSaves {
+        /// Product id or slug, as `ferestre titles` lists them.
+        #[arg(value_name = "TITLE")]
+        title: String,
+        /// Write them into the prefix the title runs in.
+        #[arg(long)]
+        restore: bool,
+    },
+
     /// Print the resolved XODUS_* paths.
     Env,
 
@@ -458,6 +470,7 @@ fn dispatch(cli: &Cli) -> Result<ExitCode> {
         Cmd::InstallRuntime { allow_downgrade } => cmd_install_runtime(cli, *allow_downgrade),
         Cmd::InspectPackage { path } => cmd_inspect_package(cli, path),
         Cmd::Neural { command } => cmd_neural(cli, command),
+        Cmd::CloudSaves { title, restore } => cloud_saves::run(cli, title, *restore),
         Cmd::Env => cmd_env(cli),
         Cmd::Version => cmd_version(cli),
     }

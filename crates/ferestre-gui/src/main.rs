@@ -3659,6 +3659,17 @@ fn library_components(ui: &Ui, row: &LibraryRow, with_icon: bool) -> Components 
             Box::new(move || choose_move(&ui, &product_id, &name)),
         );
     }
+    // Not while it runs: the game would be writing the very folder that is
+    // being replaced.
+    if row.installed && !row.local && row.action != Action::Stop && row.action != Action::Installing
+    {
+        let (ui, product_id, name) = (ui.clone(), row.product_id.clone(), row.name.clone());
+        item(
+            "folder-remote-symbolic",
+            "Restore cloud saves",
+            Box::new(move || confirm_cloud_restore(&ui, &product_id, &name)),
+        );
+    }
     // Anything on disk can be removed, recipe or not -- and the rows that most
     // need it are the ones with no recipe, or a download that stopped, because
     // a failed install leaves exactly that. Not while it runs: its files, and
@@ -5781,6 +5792,57 @@ fn confirm_remove(ui: &Ui, product_id: &str, name: &str) {
         };
         let args: Vec<&str> = args.iter().map(String::as_str).collect();
         spawn_cli_tracked(&ui, &args, &format!("Removing {name}"));
+    });
+    dialog.present(Some(&window));
+}
+
+/// Put the account's Xbox cloud saves where the game reads them.
+///
+/// The cloud is only read. Saves already in the prefix are not overwritten:
+/// `ferestre cloud-saves --restore` moves them, whole, to `wgs-backups`.
+fn confirm_cloud_restore(ui: &Ui, product_id: &str, name: &str) {
+    if ui.busy.borrow().is_some() || *ui.closing.borrow() {
+        report_busy(ui);
+        return;
+    }
+    let key = product_id.to_ascii_uppercase();
+    if ui.running.borrow().contains_key(&key) {
+        ui.toasts
+            .add_toast(toast(format!("Stop {name} before restoring its saves")));
+        return;
+    }
+    let dialog = adw::AlertDialog::new(
+        Some(&format!("Restore {name}'s cloud saves?")),
+        Some(&format!(
+            "The saves your Xbox account keeps in the cloud for {name} are downloaded and \
+             put where the game reads them. Nothing in the cloud is changed.\n\n\
+             Saves already on this computer are not deleted: they are moved to a \
+             wgs-backups folder in the game's prefix."
+        )),
+    );
+    dialog.add_response("cancel", "Cancel");
+    dialog.add_response("restore", "Restore");
+    dialog.set_response_appearance("restore", adw::ResponseAppearance::Suggested);
+    dialog.set_default_response(Some("cancel"));
+    dialog.set_close_response("cancel");
+    let window = ui.window.clone();
+    let ui = ui.clone();
+    let product_id = product_id.to_string();
+    let name = name.to_string();
+    dialog.connect_response(None, move |_, response| {
+        if response != "restore" {
+            return;
+        }
+        if ui.running.borrow().contains_key(&key) {
+            ui.toasts
+                .add_toast(toast(format!("Stop {name} before restoring its saves")));
+            return;
+        }
+        spawn_cli_tracked(
+            &ui,
+            &["cloud-saves", &product_id, "--restore"],
+            &format!("Restoring {name}'s cloud saves"),
+        );
     });
     dialog.present(Some(&window));
 }

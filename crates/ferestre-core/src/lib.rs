@@ -22,6 +22,7 @@ pub mod cache;
 pub mod capability;
 pub mod catalog;
 pub mod client_deps;
+pub mod cloud_saves;
 pub mod cpu_topology;
 pub mod diagnostics;
 pub mod gamepass;
