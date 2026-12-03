@@ -15,7 +15,7 @@
 %global _build_id_links none
 
 Name:           ferestre
-Version:        %{?ferestre_version}%{!?ferestre_version:0.1.29}
+Version:        %{?ferestre_version}%{!?ferestre_version:0.1.30}
 Release:        1%{?dist}
 Summary:        Launcher for Xbox PC and Game Pass games on Linux
 # The launcher is MIT; the bundled Xodus client is GPL-3.0-only (see NOTICE).
@@ -66,5 +66,8 @@ rm -rf %{buildroot}%{_datadir}/licenses %{buildroot}%{_docdir}/ferestre
 %{_datadir}/icons/hicolor/*/apps/%{app_id}.*
 
 %changelog
+* Thu Dec 03 2026 amr0th <5495537+amr0th@users.noreply.github.com> - 0.1.30-1
+- Ferestre 0.1.30: upload a title's saves to its Xbox cloud.
+
 * Thu Dec 03 2026 amr0th <5495537+amr0th@users.noreply.github.com> - 0.1.29-1
 - First RPM package, from the 0.1.29 release tarball.
