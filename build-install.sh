@@ -128,7 +128,15 @@ $SUDO find "$LIB/scripts" -name '*.sh' -exec chmod 0755 {} +
 $SUDO install -Dm644 sources.lock.json "$LIB/sources.lock.json"
 printf '%s\n' "$VERSION" | $SUDO tee "$LIB/VERSION" >/dev/null
 
-$SUDO install -Dm644 "packaging/appimage/$ID.desktop" "$SHARE/applications/$ID.desktop"
+# Point Exec and TryExec at the installed binary. The graphical session's PATH
+# often lacks PREFIX/bin (~/.local/bin is added by the login shell, if at all),
+# and a TryExec the menu cannot resolve hides the entry altogether.
+$SUDO install -d "$SHARE/applications"
+sed -e "s|^Exec=ferestre-gui|Exec=\"$BIN/ferestre-gui\"|" \
+    -e "s|^TryExec=ferestre-gui|TryExec=$BIN/ferestre-gui|" \
+    "packaging/appimage/$ID.desktop" \
+    | $SUDO tee "$SHARE/applications/$ID.desktop" >/dev/null
+$SUDO chmod 0644 "$SHARE/applications/$ID.desktop"
 $SUDO install -Dm644 "packaging/icons/hicolor/scalable/apps/$ID.svg" \
     "$SHARE/icons/hicolor/scalable/apps/$ID.svg"
 $SUDO install -Dm644 "packaging/appimage/$ID.png" "$SHARE/icons/hicolor/256x256/apps/$ID.png"
@@ -143,6 +151,6 @@ echo "   $BIN/ferestre-gui"
 echo "   $LIB"
 case ":$PATH:" in
     *":$BIN:"*) ;;
-    *) warn "$BIN is not on your PATH; add it so the desktop entry can start ferestre-gui" ;;
+    *) warn "$BIN is not on your PATH; add it to run ferestre from a terminal" ;;
 esac
 echo "   Next: ferestre doctor"

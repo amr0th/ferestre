@@ -73,6 +73,13 @@ build() {
   # about 2011 has no AES-NI and the binary dies with an illegal instruction.
   export RUSTFLAGS="${RUSTFLAGS:-} -Ctarget-feature=+aes,+ssse3"
 
+  # aws-lc-sys adopts a system AWS-LC when it finds one (libcrypto-awslc puts
+  # it in /usr/lib/aws-lc) and adds that directory to the link search path.
+  # Its libcrypto.so then shadows OpenSSL's for openssl-sys's -lcrypto, and
+  # xodus-service fails to link on missing OpenSSL 3 symbols. Build AWS-LC
+  # from source instead; its symbols are prefixed and clash with nothing.
+  export AWS_LC_SYS_USE_SYSTEM=0
+
   cargo build --frozen --release --workspace
 }
 

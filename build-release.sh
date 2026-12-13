@@ -60,6 +60,11 @@ if [ "$CLIENT" -eq 1 ]; then
         warn "$CLIENT_DIR does not match its pin ($why); building the checkout as it is"
     fi
     say "client: xodus-cli, xodus-service"
+    # A system AWS-LC (libcrypto-awslc, in /usr/lib/aws-lc) is adopted by
+    # aws-lc-sys, whose link path then shadows OpenSSL's libcrypto for
+    # openssl-sys and the link fails. Build AWS-LC from source; same reason as
+    # in packaging/aur/ferestre-client/PKGBUILD.
+    AWS_LC_SYS_USE_SYSTEM=0 \
     cargo build --locked --release --manifest-path "$CLIENT_DIR/Cargo.toml" \
         -p xodus-cli -p xodus-service
 fi

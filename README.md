@@ -68,7 +68,7 @@ sudo dnf config-manager addrepo --from-repofile=https://raw.githubusercontent.co
 sudo dnf install ferestre
 ```
 
-Arch users can use the [AUR packages](packaging/aur/README.md). For source builds, see [CONTRIBUTING.md](CONTRIBUTING.md).
+Arch users can use the [AUR packages](packaging/aur/README.md). On CachyOS, `./install-cachyos.sh` in a checkout installs the packages, then builds and installs Ferestre into `~/.local`. For other source builds, see [CONTRIBUTING.md](CONTRIBUTING.md).
 
 ### 2. Set up the runtime and sign in
 

@@ -273,6 +273,17 @@ impl Paths {
                     .map(|r| r.join("client"))
                     .filter(|r| env.exists(r))
             })
+            // Installed side by side (build-install.sh, the packages): the
+            // client beside this binary is the one it was installed with.
+            // A desktop session's PATH often lacks ~/.local/bin, so PATH alone
+            // would miss it when the window is started from the menu.
+            .or_else(|| {
+                env.exe
+                    .as_deref()
+                    .and_then(Path::parent)
+                    .filter(|d| env.exists(&d.join("xodus-cli")))
+                    .map(Path::to_path_buf)
+            })
             .or_else(|| env.on_path("xodus-cli"))
             .or_else(|| {
                 let mut candidates = Vec::new();
@@ -906,6 +917,30 @@ summary = "Runs."
             p.runtime_dir(),
             Some(Path::new(&format!("{flatpak}/compatibilitytools.d/xodus")) as &Path)
         );
+    }
+
+    #[test]
+    fn the_client_installed_beside_the_launcher_is_found_without_path() {
+        // ~/.local/bin is not on a desktop session's PATH.
+        let e = env(&[("PATH", "/usr/bin")])
+            .with_exe("/home/tester/.local/bin/ferestre-gui")
+            .with_existing(["/home/tester/.local/bin/xodus-cli", "/opt/bin/xodus-cli"]);
+        let p = Paths::resolve(&e).unwrap();
+        assert_eq!(p.cli_dir(), Some(Path::new("/home/tester/.local/bin")));
+
+        // It also wins over another client on PATH.
+        let e = env(&[("PATH", "/opt/bin")])
+            .with_exe("/home/tester/.local/bin/ferestre")
+            .with_existing(["/home/tester/.local/bin/xodus-cli", "/opt/bin/xodus-cli"]);
+        let p = Paths::resolve(&e).unwrap();
+        assert_eq!(p.cli_dir(), Some(Path::new("/home/tester/.local/bin")));
+
+        // A launcher with no client beside it still looks on PATH.
+        let e = env(&[("PATH", "/opt/bin")])
+            .with_exe("/home/tester/.local/bin/ferestre")
+            .with_existing(["/opt/bin/xodus-cli"]);
+        let p = Paths::resolve(&e).unwrap();
+        assert_eq!(p.cli_dir(), Some(Path::new("/opt/bin")));
     }
 
     #[test]
