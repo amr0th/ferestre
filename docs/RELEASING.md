@@ -371,10 +371,11 @@ systems that trusted the old key are asked once to import the new one on
 their next `dnf upgrade`. To make the offline copy:
 
 ```sh
-tar -C ~/.local/share/ferestre -czf ferestre-rpm-signing.tar.gz rpm-signing
+packaging/backup-signing-key.sh ferestre-rpm-signing.tar.gz
 ```
 
-and restore it with `tar -C ~/.local/share/ferestre -xzf ferestre-rpm-signing.tar.gz`.
+It checks that the archive restores the same key. Restore it with
+`packaging/backup-signing-key.sh --restore ferestre-rpm-signing.tar.gz`.
 
 ## The pacman repository
 
@@ -402,6 +403,31 @@ git -C /var/tmp/ferestre-pacman push
 (`packaging/pacman/PKGBUILD`), for plain x86-64, so the package runs on Arch
 and CachyOS alike. `publish-repo.sh` signs the package and the database in
 another container and replaces the previous release's files.
+
+## Releasing without GitHub Actions
+
+When the release workflow cannot run (Actions disabled, a billing lock), a
+release can be made from a maintainer's machine. Tag and push as in
+[Cutting a release](#cutting-a-release), then:
+
+```sh
+packaging/release-local.sh <version> --verify
+```
+
+From a worktree of the tag, it builds the launcher and the pinned client
+(`build-release.sh --strict`), stages the tarball with the workflow's own
+"Stage the tree" step, builds the RPM and the pacman package in containers,
+creates the GitHub release with `docs/RELEASE-<version>.md` as its notes, and
+publishes both package repositories as above. `--no-publish` stops before
+anything leaves the machine; the work folder is
+`/var/tmp/ferestre-release-<version>`.
+
+Such a release has no minisign signatures and no AppImage, because that key
+lives only in the `release` environment: the launcher's own updater cannot
+take it, but pacman and dnf can, since the packages carry the packages key.
+
+`packaging/verify-repos.sh <version>` installs from both public repositories
+in clean Arch and Fedora containers, as a user would, and checks the version.
 
 ## Verifying a download by hand
 
