@@ -131,6 +131,14 @@ pub const OPTIONS: &[LaunchOption] = &[
         capability: None,
     },
     LaunchOption {
+        key: "FERESTRE_GAMESCOPE_RESOLUTION",
+        section: Section::Display,
+        title: "Fullscreen scaling",
+        help: "Keep game controls readable on larger displays by scaling up with Gamescope.",
+        kind: Kind::Choice(&[(None, "Default render size"), (Some("1280x720"), "1280×720")]),
+        capability: None,
+    },
+    LaunchOption {
         key: "PROTON_ENABLE_HDR",
         section: Section::Display,
         title: "Automatic HDR",
@@ -302,12 +310,14 @@ pub const OPTIONS: &[LaunchOption] = &[
         "No esync",
         "Do not use eventfd-based synchronization.",
     ),
-    flag(
-        Section::Proton,
-        "PROTON_USE_WINED3D",
-        "WineD3D",
-        "Use OpenGL-based WineD3D instead of DXVK for Direct3D 8 to 11.",
-    ),
+    LaunchOption {
+        key: "PROTON_USE_WINED3D",
+        section: Section::Proton,
+        title: "WineD3D",
+        help: "Automatic uses OpenGL-based WineD3D for Direct3D 8 to 11 when no suitable Vulkan adapter is found. Choose On or Off to override it.",
+        kind: Kind::Choice(&[(None, "Automatic"), (Some("1"), "On"), (Some("0"), "Off")]),
+        capability: None,
+    },
     flag(
         Section::Proton,
         "PROTON_DXVK_D3D8",

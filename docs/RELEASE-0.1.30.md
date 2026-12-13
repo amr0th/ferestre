@@ -1,7 +1,6 @@
 # Ferestre 0.1.30
 
-This launcher update continues to use runtime 11.0.20261124.1.
+Pairs with runtime 11.0.20261202.1, the same runtime as 0.1.29.
 
-- **Upload saves to the cloud**, in a game's menu, sends the game's saves back to your Xbox account (`ferestre cloud-saves TITLE --upload`). It first checks what would be sent and asks before uploading. Only saves that changed on this computer since the last restore or upload are sent. Nothing in the cloud is deleted. A save that changed both here and in the cloud stays as it is unless you choose **Replace Cloud Copies**, and every cloud copy that is replaced is downloaded to a backup folder first. The upload is refused while the game runs. See `docs/SAVES.md`.
-- The bundled Xbox client says when it can upload saves, and where it kept the cloud copies it replaced.
-- Runtime downloads and update checks still use the original repository until it moves to github.com/amr0th.
+- Fixes .NET games such as Stardew Valley closing with no window on systems without ntsync (Refs #58). On those systems Proton falls back to fsync, and the runtime's fsync path stops the game's .NET runtime a few seconds after it starts. The affected systems are kernels without the ntsync driver, or where only root can open `/dev/ntsync`, as reported on Linux Mint 22.3 with kernel 6.14. At launch Ferestre now checks whether Wine will be able to use ntsync. If it cannot, it turns fsync off for the launch (`PROTON_NO_FSYNC=1`, so Proton uses esync) and says so in the launch log. A `PROTON_NO_FSYNC` set in the recipe, the launch settings or the environment is kept; `PROTON_NO_FSYNC=0` keeps fsync.
+- Tested by running Stardew Valley with `/dev/ntsync` made unreadable: with fsync it closed within 30 seconds, as in the report; with this release it stayed on the title screen. It has not yet been confirmed on the reporter's machine.

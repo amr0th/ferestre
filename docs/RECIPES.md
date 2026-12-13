@@ -26,8 +26,9 @@ on your machine before starting.
 
 ## 0. Requirements (once per machine)
 
-- 64-bit Linux, a Vulkan-capable GPU with working drivers (`vulkaninfo` runs),
-  and a graphical session (X11 or Wayland). Tested on CachyOS/Arch and Ubuntu.
+- 64-bit Linux and a graphical session (X11 or Wayland). Most games need a
+  Vulkan-capable GPU with working drivers. For older Direct3D games, Ferestre
+  can fall back to OpenGL-based WineD3D. Tested on CachyOS/Arch and Ubuntu.
 - **Steam** installed (any distro package or Flatpak). It is only used as the
   home for the compat tool and for `STEAM_COMPAT_CLIENT_INSTALL_PATH`; the
   games are *not* Steam games and are launched by these scripts.
@@ -307,6 +308,7 @@ game/controller coverage are not separately qualified.
 | `cp: Permission denied` installing a DLL into the tool | Proton installs files read-only | `chmod u+w` the file first |
 | `newgrp docker` prompts / hangs | user not in the docker group | `sudo usermod -aG docker $USER`, log out and in |
 | game runs but no picture / colour bars in videos | Steam's ffmpeg has no H.264 outside Steam | launcher sets `PROTON_PREFER_SYSTEM_FFMPEG=1`; needs a system ffmpeg with H.264 |
+| a .NET game (Stardew Valley) shows no window and its log ends with `fsync: up and running.` then `=== exited rc=0 ===` | ntsync is missing or cannot be opened (`/dev/ntsync`), so Proton falls back to fsync, and the runtime's fsync path stops the game's CoreCLR | launcher 0.1.30 and later turn fsync off by themselves when ntsync is unavailable and says so in the launch log; on older launchers set **No fsync** (`PROTON_NO_FSYNC=1`) in the title's launch settings |
 | several instances make everything slow | stray processes from testing | `scripts/kill-gdk.sh` |
 | `ferestre run` exits 4 with "… is already running in its prefix" or "… is already starting in its prefix" | a copy of the title is running in its prefix (often from a Steam shortcut), or another `run` holds `<prefix>/.ferestre-run.lock` while it starts | close the running copy: press Play in the window and choose Close It, or quit the game. The refusal is also written to the title's launch log and, when no terminal shows it, sent as a desktop notification |
 | a title keeps an old state, summary or setting after an upgrade | a recipe in `~/.config/ferestre/titles/` replaces the shipped recipe of the same product id as a whole, including its `[status]` | choose **Reset to defaults** in the title's launch settings (it keeps the copy as `<product id>.toml.bak`), delete the personal copy, or bring it up to date with the shipped one. Launcher 0.1.8 finds a title installed under its product id from its install record, so a copy kept only for `[install] dir` is no longer needed |

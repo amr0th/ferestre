@@ -35,7 +35,7 @@ real contribution even — especially — when the answer is that it does not ru
 **Before you paste anything: a session log contains your gamertag, your XUID and
 your save-folder ids.** See [Reporting a title](#reporting-a-title) below.
 
-Current launcher: [0.1.27](RELEASE-0.1.27.md), using runtime **11.0.20261124.1**. The launcher shows these states on its tiles and in Game details. The [0.1.27 notes](RELEASE-0.1.27.md) say what was and was not tested on that runtime; the [0.1.26 notes](RELEASE-0.1.26.md) describe the runtime fixes behind Hogwarts Legacy, Batman: Arkham Knight, Dead by Daylight and Death Stranding Director's Cut; the detailed [0.1.16 qualification](RELEASE-0.1.16.md) describes earlier launcher and controller fixture coverage. The title-specific results and dates below come from the recipes; they are not refreshed merely because the launcher changes.
+Current launcher: [0.1.32](RELEASE-0.1.32.md), using runtime **11.0.20261202.1**. The launcher shows these states on its tiles and in Game details. The [0.1.27 notes](RELEASE-0.1.27.md) say what was and was not tested on runtime 11.0.20261124.1; the [0.1.26 notes](RELEASE-0.1.26.md) describe the runtime fixes behind Hogwarts Legacy, Batman: Arkham Knight, Dead by Daylight and Death Stranding Director's Cut; the detailed [0.1.16 qualification](RELEASE-0.1.16.md) describes earlier launcher and controller fixture coverage. The title-specific results and dates below come from the recipes; they are not refreshed merely because the launcher changes.
 
 ## The matrix
 
@@ -44,6 +44,7 @@ Current launcher: [0.1.27](RELEASE-0.1.27.md), using runtime **11.0.20261124.1**
 | Title | Store id | State | Notes | Verified |
 |---|---|---|---|---|
 | Age of Empires: Definitive Edition | `9NJWTJSVGVLJ` | Playable | Boots, starts a custom game and plays. | 2026-09-06 |
+| Balatro | `9PK087LNGJC5` | Playable | Community report confirms 10 minutes of smooth gameplay without workarounds. | 2026-12-09 |
 | Batman: Arkham Knight | `BSLX1RNXR6H7` | Playable | Signs in, creates its save and plays; checked by a person. | 2026-11-22 |
 | Clair Obscur: Expedition 33 | `9PPT8K6GQHRZ` | Playable | Playable start to finish, with working saves and video. | 2026-09-06 |
 | Control Standard Edition | `9PL1J8PJKH29` | Playable | Starts and plays; checked by a person. | 2026-11-22 |
@@ -52,6 +53,7 @@ Current launcher: [0.1.27](RELEASE-0.1.27.md), using runtime **11.0.20261124.1**
 | DREDGE | `9MSVVM5NS9L6` | Playable | Plays. | 2026-09-06 |
 | Dead by Daylight Windows | `9NMS4SFNBGBH` | Playable | Signs in, loads its Store content and plays; checked by a person. Real-money purchases are not supported. | 2026-11-22 |
 | Dune: Awakening | `9PJ6FV3130QZ` | Playable | Gameplay confirmed by the player. | 2026-10-13 |
+| Fallout | `9N42CT1J5WGW` | Playable | Starts directly in borderless mode with the high-resolution patch's alternate mouse input. | 2026-12-07 |
 | Forza Horizon 5 | `9NNX1VVR3KNQ` | Playable | Plays with a restored Windows career; title services and the live Festival Playlist load after generic authentication and endpoint-discovery fixes. Player confirmed the online fix. | 2026-09-07 |
 | Forza Horizon 6 | `9NR1R1XWLCNB` | Playable | Gameplay and Continue with saved progress confirmed by the player. Also plays with separate Store and Player accounts: the Store account's Game Pass licence, the Player account's gamertag, profile and saves. The in-game store lists its content; purchases are unsupported. Online races and cloud saves after a crash are untested. | 2026-11-24 |
 | Gears 5 | `C2KDNLT2H7DM` | Playable | Campaign and multiplayer play with Easy Anti-Cheat; the launcher supplies EAC's Linux library, which the Xbox PC package lacks. | 2026-11-21 |
@@ -64,6 +66,7 @@ Current launcher: [0.1.27](RELEASE-0.1.27.md), using runtime **11.0.20261124.1**
 | Minecraft for Windows | `9NBLGGH2JHXJ` | Playable | Signs in to Xbox Live, loads the profile, plays, and joins third-party servers from the in-game list. Also signs in as a separate Player account using the Store account's licence. | 2026-10-17 |
 | Overthrown | `9MT5KSV3RCWD` | Playable | Plays. | 2026-09-06 |
 | Retro Classics | `9MTVJ3HHTQGS` | Playable | Playable, confirmed by the player. Signs in, loads the catalogue and streams Tennis; broader game, controller and save-restore coverage is not separately qualified. | 2026-10-10 |
+| RuneScape: Dragonwilds | `9P402RWR63H4` | Playable | Plays; more than an hour of play confirmed by the player. | 2026-11-29 |
 | Stardew Valley | `9MWR1NC6VQ6L` | Playable | Plays. From a Steam shortcut, the shortcut's Steam Input controller layout applies, and Steam sees the game exit. | 2026-10-18 |
 | DEATH STRANDING DIRECTOR'S CUT | `9NQGN8TGNT8P` | Playable, with issues | Reaches the title menu, starts a New Game and plays the opening into the world; online features fall back to Offline Mode. | 2026-11-24 |
 | Hogwarts Legacy | `9MT5NJ5W7B8Z` | Playable, with issues | Xbox sign-in and two hours of play confirmed by the player with callback waits enabled. A first launch can close while it prepares shaders; see the issues below. | 2026-11-22 |

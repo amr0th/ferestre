@@ -1657,6 +1657,32 @@ fn prepare_launch(
         )
     })?;
 
+    let mut recipe = std::borrow::Cow::Borrowed(recipe);
+    if !recipe.launch.localized_executables.is_empty() {
+        let locale = ["FERESTRE_LANGUAGE", "LC_ALL", "LC_MESSAGES", "LANG"]
+            .into_iter()
+            .find_map(|name| paths.var(name))
+            .unwrap_or_default();
+        let language = locale
+            .split(['_', '-', '.', '@'])
+            .next()
+            .unwrap_or_default();
+        if let Some(executable) = recipe
+            .launch
+            .localized_executables
+            .get(&language.to_ascii_lowercase())
+        {
+            if paths
+                .install_dir(&recipe)?
+                .join(executable.replace('\\', "/"))
+                .is_file()
+            {
+                recipe.to_mut().launch.executable = executable.clone();
+            }
+        }
+    }
+    let recipe = recipe.as_ref();
+
     // A local game is not a Store package: no account, service, related
     // content or client takes part in its launch, and its launch options are
     // the person's own, so nothing is inferred for it.
@@ -1983,7 +2009,13 @@ fn launch_prepared_with(
     if let Some(registry) = registry.as_ref().filter(|_| !local) {
         register_winrt_classes(&prefix, registry, &runtime);
     }
-    run_setup(&recipe, "every-launch", &dirs.scripts_dir, &game_dir)?;
+    run_setup(
+        &recipe,
+        "every-launch",
+        &dirs.scripts_dir,
+        &game_dir,
+        Some(&prefix),
+    )?;
     // After the game's own setup, before anything starts: re-check the
     // anti-cheat gate and the install, and only then add the launch env.
     neural_before_launch(
@@ -1994,6 +2026,7 @@ fn launch_prepared_with(
         &recipe.launch.executable,
     )?;
     let cpus = dense_cpu_layout(&mut plan);
+    let sync_note = keep_off_fsync(&mut plan);
     if !local && runtime.provides("xgameruntime.playfab-file-saves") {
         if let Some(identity) = install::package_identity(&game_dir) {
             let backups = paths
@@ -2070,7 +2103,7 @@ fn launch_prepared_with(
             command.pre_exec(move || ferestre_core::cpu_topology::restrict_to(&cpus));
         }
     }
-    run_teed(command, &log, &forwarding)
+    run_teed(command, &log, &forwarding, sync_note.as_slice())
 }
 
 /// On a machine whose CPUs are numbered with gaps, a mapping Wine can use
@@ -2093,6 +2126,34 @@ fn dense_cpu_layout(plan: &mut launch::Plan) -> Option<Vec<usize>> {
             None
         }
     }
+}
+
+/// On a machine where the runtime cannot use ntsync, turn fsync off so Proton
+/// uses esync; see [`ferestre_core::sync`]. A key's current value is the
+/// plan's, else the inherited one unless the plan strips it.
+fn keep_off_fsync(plan: &mut launch::Plan) -> Option<String> {
+    use ferestre_core::sync;
+    let note = {
+        let current = |key: &str| {
+            plan.env_set.get(key).cloned().or_else(|| {
+                if plan.is_unset(key) {
+                    None
+                } else {
+                    std::env::var(key).ok()
+                }
+            })
+        };
+        sync::avoid_fsync(
+            &current,
+            sync::ntsync_device_opens(Path::new(sync::NTSYNC_DEVICE)),
+        )
+    };
+    if let Some(note) = &note {
+        eprintln!("{note}");
+        plan.env_unset.retain(|k| k != sync::NO_FSYNC);
+        plan.env_set.insert(sync::NO_FSYNC.into(), "1".into());
+    }
+    note
 }
 
 /// The runtime a launch uses, whether or not it can run the title.
@@ -2389,7 +2450,8 @@ fn install_package(
         let scripts = paths
             .scripts_dir()
             .ok_or_else(|| anyhow!("cannot find the scripts directory; set XODUS_REPO_DIR"));
-        if let Err(error) = scripts.and_then(|s| run_setup(recipe, "after-install", s, &dest)) {
+        if let Err(error) = scripts.and_then(|s| run_setup(recipe, "after-install", s, &dest, None))
+        {
             print_error(&error);
             eprintln!(
                 "   {} is installed and recorded, but its setup did not finish; \
@@ -4123,11 +4185,18 @@ fn run_inherited(mut command: Command) -> Result<u8> {
 }
 
 /// Run a child, copying its output to our terminal and to a log file at once.
+/// `notes` are what the launcher decided for this launch, written to the log
+/// under its header.
 ///
 /// `launch-gdk.sh` does this with `exec > >(tee -a "$LOG")`, and the log is not
 /// decoration: `[[issues]].log-match` in a recipe exists to recognise a failure
 /// in it rather than re-diagnose one.
-fn run_teed(mut command: Command, log: &Path, forwarding: &Forwarding) -> Result<ExitCode> {
+fn run_teed(
+    mut command: Command,
+    log: &Path,
+    forwarding: &Forwarding,
+    notes: &[String],
+) -> Result<ExitCode> {
     if let Some(parent) = log.parent() {
         std::fs::create_dir_all(parent).ok();
     }
@@ -4140,6 +4209,9 @@ fn run_teed(mut command: Command, log: &Path, forwarding: &Forwarding) -> Result
     {
         let mut f = file.lock().expect("log mutex");
         let _ = writeln!(f, "=== launch (unix {}) ===", unix_seconds());
+        for note in notes {
+            let _ = writeln!(f, "{note}");
+        }
     }
 
     command.stdout(Stdio::piped()).stderr(Stdio::piped());
@@ -5447,7 +5519,13 @@ fn service_socket_live(socket: &Path) -> bool {
 /// a recipe is data, and data that can run commands is not data. An unknown
 /// action stops the launch rather than being skipped, so a recipe written for a
 /// newer build says so instead of half-working.
-fn run_setup(recipe: &Recipe, when: &str, scripts_dir: &Path, game_dir: &Path) -> Result<()> {
+fn run_setup(
+    recipe: &Recipe,
+    when: &str,
+    scripts_dir: &Path,
+    game_dir: &Path,
+    prefix: Option<&Path>,
+) -> Result<()> {
     for step in recipe
         .setup
         .iter()
@@ -5470,6 +5548,18 @@ fn run_setup(recipe: &Recipe, when: &str, scripts_dir: &Path, game_dir: &Path) -
                 eprintln!(":: setup: {} ({when})", step.action);
                 let mut command = Command::new(script);
                 command.arg(&dir);
+                let code = run_inherited(command)?;
+                if code != 0 {
+                    bail!("setup step '{}' failed (exit {code})", step.action);
+                }
+            }
+            "fallout-borderless" => {
+                let prefix = prefix.context("Fallout setup requires a launch prefix")?;
+                let mut command = Command::new("python3");
+                command
+                    .arg(scripts_dir.join("fallout-borderless.py"))
+                    .arg(game_dir)
+                    .arg(prefix);
                 let code = run_inherited(command)?;
                 if code != 0 {
                     bail!("setup step '{}' failed (exit {code})", step.action);
@@ -5961,11 +6051,8 @@ fn doctor_checks(paths: &Paths) -> Vec<Check> {
     checks.push(if vulkan_icd_present() {
         Check::ok("supporting", "a Vulkan driver is installed")
     } else {
-        Check::fail(
-            "supporting",
-            "no Vulkan ICD found; the titles will not render",
-        )
-        .with_hint("install your GPU vendor's Vulkan driver package")
+        Check::warn("supporting", "no system Vulkan ICD manifest found")
+            .with_hint("older Direct3D games can fall back to WineD3D; install your GPU's Vulkan driver for DXVK, Direct3D 12 and Vulkan games")
     });
 
     // The client stores account tokens in the keyring and aborts outright when
@@ -7826,10 +7913,14 @@ summary = "Runs."
         }
         for recipe in Recipe::load_dir(&dir).expect("recipes parse") {
             for step in &recipe.setup {
-                assert_eq!(
-                    step.action, "substitute-xcurl",
+                assert!(
+                    matches!(
+                        step.action.as_str(),
+                        "substitute-xcurl" | "fallout-borderless"
+                    ),
                     "{} asks for setup action '{}', which run_setup does not implement",
-                    recipe.title.name, step.action
+                    recipe.title.name,
+                    step.action
                 );
             }
         }
@@ -8960,7 +9051,7 @@ summary = "Added by hand"
             installed: false,
         };
         let started = std::time::Instant::now();
-        let status = run_teed(title, &log, &forwarding).unwrap();
+        let status = run_teed(title, &log, &forwarding, &[":: a launch note".into()]).unwrap();
         let elapsed = started.elapsed();
         let pid = std::fs::read_to_string(&holder)
             .ok()
@@ -8975,6 +9066,7 @@ summary = "Added by hand"
         assert!(elapsed < std::time::Duration::from_secs(6), "{elapsed:?}");
         let text = std::fs::read_to_string(&log).unwrap();
         assert!(text.contains("title output\n"), "{text}");
+        assert!(text.contains(") ===\n:: a launch note\n"), "{text}");
         assert!(text.contains("=== exited rc=0 ==="), "{text}");
     }
 

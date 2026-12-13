@@ -1,7 +1,8 @@
 # Ferestre 0.1.31
 
-This launcher update continues to use runtime 11.0.20261124.1.
+Pairs with runtime 11.0.20261202.1.
 
-- **Saved games are kept in each game's prefix again**, where Windows keeps them. The separate saves folder from 0.1.29 (**Settings → Saved games**, and the question at start) is removed. A `[saves]` entry left in `settings.toml` is ignored. If you chose a folder, the saves Ferestre moved there stay in it; put them back in the game's prefix, or use **Restore cloud saves**.
-- **Restore cloud saves** and **Upload saves to the cloud** stay, and always use the saves in the game's prefix. See `docs/SAVES.md`.
-- Runtime downloads and update checks still use the original repository until it moves to github.com/amr0th.
+- **Fallout (PC)** now starts directly from Play using the installed French, German, or Spanish executable when selected by the locale, with English as the fallback. Ferestre sets borderless mode and alternate mouse input for the high-resolution patch. With Gamescope available, larger outputs scale a 1280×720 canvas to fullscreen while preserving its aspect ratio. Smaller outputs and systems without Gamescope use the game's regular borderless mode. [PR #63](https://github.com/icex/ferestre/pull/63)
+- **Steam-managed games** use Steam's launch settings. Ferestre disables its launch editor for these entries and opens the game through Steam. [PR #60](https://github.com/icex/ferestre/pull/60)
+
+Fallout was tested through character selection and into Vault 13 in a private 1280×720 KWin/XWayland session. Fullscreen scaling and mouse interaction were also checked on a physical 7680×2160 display. Automated checks cover display selection for smaller, widescreen, ultrawide, and 4K outputs, including the fallback when Gamescope is unavailable. The original Linux Mint and Intel HD Graphics 5300 report still needs confirmation. [Issue #62](https://github.com/icex/ferestre/issues/62)

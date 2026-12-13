@@ -31,6 +31,7 @@ format and other recipe fields, see [Recipes](RECIPES.md) and the
 |---|---|---|
 | Native Wayland | `FERESTRE_NATIVE_WAYLAND` | Uses Wine's native Wayland driver and allows automatic HDR on that path. Use it for titles that work with native Wayland. |
 | Gamescope | `FERESTRE_GAMESCOPE` | **Automatic** leaves Ferestre's selection in place. **Use Gamescope** (`1`) requests the compositor and **Never use Gamescope** (`0`) disables it. Gamescope integration is experimental. |
+| Fullscreen scaling | `FERESTRE_GAMESCOPE_RESOLUTION` | Renders at 1280×720 on larger displays and scales to fullscreen with Gamescope, preserving aspect ratio. A regular borderless launch remains available when Gamescope is disabled or unavailable. |
 | Automatic HDR | `PROTON_ENABLE_HDR` | Allows HDR when supported by the monitor and display path. Turn it off to set `0` for the game. |
 | Performance profile while playing | `FERESTRE_PERFORMANCE` | Allows Ferestre to use the CachyOS performance profile or GameMode while the game runs. Turn it off to set `0`. |
 | Desktop integration | `FERESTRE_DESKTOP_INTEGRATION` | Lets Ferestre choose the display path, HDR and performance profile automatically. Turn it off (`0`) to use the older launch path. |
@@ -93,9 +94,9 @@ the selected runtime.
 | Force the NVIDIA API | `PROTON_FORCE_NVAPI` | Requests NVAPI for a title Proton would normally start without it. |
 | Hide NVIDIA cards | `PROTON_HIDE_NVIDIA_GPU` | Reports an NVIDIA GPU to the game as an AMD one. |
 | No ntsync | `PROTON_NO_NTSYNC` | Disables Wine's kernel ntsync path. |
-| No fsync | `PROTON_NO_FSYNC` | Disables futex-based synchronization. |
+| No fsync | `PROTON_NO_FSYNC` | Disables futex-based synchronization. When the kernel offers no usable ntsync, Ferestre sets it for every launch, because fsync stops .NET games such as Stardew Valley; setting it to `0` keeps fsync. |
 | No esync | `PROTON_NO_ESYNC` | Disables eventfd-based synchronization. |
-| WineD3D | `PROTON_USE_WINED3D` | Uses OpenGL-based WineD3D for Direct3D 8–11 in place of DXVK. |
+| WineD3D | `PROTON_USE_WINED3D` | **Automatic** uses OpenGL-based WineD3D for Direct3D 8–11 if there is no suitable Vulkan adapter. **On** and **Off** override this default. |
 | DXVK for Direct3D 8 | `PROTON_DXVK_D3D8` | Uses DXVK for Direct3D 8 titles. |
 | WoW64 mode | `PROTON_USE_WOW64` | Uses Proton's WoW64 mode to run 32-bit games without 32-bit host libraries. |
 | Shader cache per game | `PROTON_LOCAL_SHADER_CACHE` | Keeps the shader cache in the game's own prefix. |
@@ -104,6 +105,17 @@ the selected runtime.
 | Delay freeing memory | `PROTON_HEAP_DELAY_FREE` | Keeps freed memory around longer for games that still reference it. |
 | 4 GB for 32-bit games | `PROTON_FORCE_LARGE_ADDRESS_AWARE` | Lets a 32-bit game address up to 4 GB. |
 | Proton log | `PROTON_LOG` | Writes `steam-<id>.log` in your home directory. Logging can slow the game. |
+
+For games Ferestre launches through Proton, Automatic checks the 64-bit host
+Vulkan loader directly without needing `vulkaninfo`. It falls back when the
+loader or Vulkan devices are unavailable. For the DXVK builds Ferestre has
+checked, it also falls back when only software Vulkan is available or no
+hardware adapter meets a baseline that includes Vulkan 1.3, a graphics queue
+and descriptor indexing. This is not a full DXVK or 32-bit driver test. Explicit
+Proton renderer settings and DXVK adapter selections take precedence. An
+inconclusive probe leaves Proton's default unchanged. WineD3D does not make
+Direct3D 12 or Vulkan-only games work without Vulkan. For Steam-managed games,
+change the renderer in Steam's launch options.
 
 ## Variables
 
