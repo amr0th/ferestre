@@ -10,10 +10,14 @@ use std::path::{Path, PathBuf};
 
 use crate::{http, runtime, signing};
 
-// Releases stay on icex/ferestre until that repository is transferred to
-// amr0th: the amr0th fork has none. Point these back at amr0th then.
-const API: &str = "https://api.github.com/repos/icex/ferestre/releases";
-const DOWNLOAD: &str = "https://github.com/icex/ferestre/releases/download";
+// The launcher is released from amr0th/ferestre. The patched runtime is still
+// released, and signed with the key this launcher trusts, from icex/ferestre.
+// Each component is looked for only in its own repository, so an upstream
+// launcher release is never offered to this fork.
+const LAUNCHER_API: &str = "https://api.github.com/repos/amr0th/ferestre/releases";
+const LAUNCHER_DOWNLOAD: &str = "https://github.com/amr0th/ferestre/releases/download";
+const RUNTIME_API: &str = "https://api.github.com/repos/icex/ferestre/releases";
+const RUNTIME_DOWNLOAD: &str = "https://github.com/icex/ferestre/releases/download";
 const FEED_LIMIT: u64 = 8 * 1024 * 1024;
 const MANIFEST_LIMIT: u64 = 64 * 1024;
 
@@ -190,8 +194,15 @@ fn current_launcher(value: &str) -> Result<Vec<u64>> {
     numbers(&base.split('.').take(3).collect::<Vec<_>>().join("."))
 }
 
-fn asset_url(release: &Release, name: &str) -> Result<String> {
-    let expected = format!("{DOWNLOAD}/{}/{name}", release.tag_name);
+fn feed(component: &Component) -> (&'static str, &'static str) {
+    match component {
+        Component::Launcher => (LAUNCHER_API, LAUNCHER_DOWNLOAD),
+        Component::Runtime => (RUNTIME_API, RUNTIME_DOWNLOAD),
+    }
+}
+
+fn asset_url(release: &Release, component: &Component, name: &str) -> Result<String> {
+    let expected = format!("{}/{}/{name}", feed(component).1, release.tag_name);
     let mut matches = release.assets.iter().filter(|a| a.name == name);
     let found = matches
         .next()
@@ -204,7 +215,7 @@ fn asset_url(release: &Release, name: &str) -> Result<String> {
     Ok(expected)
 }
 
-fn candidates(text: &str, found: &mut [Option<Release>; 2]) -> Result<usize> {
+fn candidates(text: &str, wanted: &Component, found: &mut [Option<Release>; 2]) -> Result<usize> {
     let releases: Vec<Release> =
         serde_json::from_str(text).context("the release feed is not a JSON list")?;
     let count = releases.len();
@@ -219,6 +230,9 @@ fn candidates(text: &str, found: &mut [Option<Release>; 2]) -> Result<usize> {
         } else {
             continue;
         };
+        if slot != wanted.clone() as usize {
+            continue;
+        }
         let Ok(version) = numbers(version) else {
             continue;
         };
@@ -280,10 +294,16 @@ fn authenticate_release(
         Component::Launcher => format!("ferestre-{version}-x86_64.AppImage"),
         Component::Runtime => runtime::archive_name(&version),
     };
-    let url = asset_url(&release, &asset)?;
-    let signature_url = asset_url(&release, &format!("{asset}.minisig"))?;
-    let manifest = fetch(&asset_url(&release, "SHA256SUMS")?, MANIFEST_LIMIT)?;
-    let signature = fetch(&asset_url(&release, "SHA256SUMS.minisig")?, 16 * 1024)?;
+    let url = asset_url(&release, &component, &asset)?;
+    let signature_url = asset_url(&release, &component, &format!("{asset}.minisig"))?;
+    let manifest = fetch(
+        &asset_url(&release, &component, "SHA256SUMS")?,
+        MANIFEST_LIMIT,
+    )?;
+    let signature = fetch(
+        &asset_url(&release, &component, "SHA256SUMS.minisig")?,
+        16 * 1024,
+    )?;
     signing::verify_bytes_with_key(
         public_key,
         &signature,
@@ -329,9 +349,10 @@ pub fn check_cancellable(
         newest.as_deref(),
         appimage,
         launcher_unavailable,
-        |page| {
+        |component, page| {
             anyhow::ensure!(!cancelled(), "Update stopped");
-            http::get_release_text(&format!("{API}?per_page=100&page={page}"), FEED_LIMIT)
+            let api = feed(component).0;
+            http::get_release_text(&format!("{api}?per_page=100&page={page}"), FEED_LIMIT)
         },
         |url, limit| {
             anyhow::ensure!(!cancelled(), "Update stopped");
@@ -345,22 +366,36 @@ fn check_with(
     current: &str,
     runtime: Option<&str>,
     appimage: Option<PathBuf>,
-    launcher_unavailable: Option<String>,
-    page: impl Fn(u32) -> Result<String>,
+    mut launcher_unavailable: Option<String>,
+    page: impl Fn(&Component, u32) -> Result<String>,
     fetch: impl Fn(&str, u64) -> Result<String>,
     key: &str,
 ) -> Result<Status> {
     let current = current_launcher(current)?;
     let mut found = [None, None];
-    for number in 1..=10 {
-        let count = candidates(&page(number)?, &mut found)?;
-        if count < 100 || found.iter().all(Option::is_some) {
-            break;
+    for component in [Component::Launcher, Component::Runtime] {
+        for number in 1..=10 {
+            let count = candidates(&page(&component, number)?, &component, &mut found)?;
+            if count < 100 || found[component.clone() as usize].is_some() {
+                break;
+            }
         }
     }
     let [app, rt] = found;
+    let app = app.filter(|r| numbers(r.tag_name.strip_prefix('v').unwrap()).unwrap() > current);
+    // A release made without the release workflow has packages but no
+    // signed AppImage: it is installed with the package manager.
+    let app = match app {
+        Some(r) if !r.assets.iter().any(|a| a.name.ends_with(".AppImage")) => {
+            let version = r.tag_name.trim_start_matches('v');
+            launcher_unavailable = Some(format!(
+                "Ferestre {version} is available from its packages: update it with pacman or dnf."
+            ));
+            None
+        }
+        app => app,
+    };
     let launcher = app
-        .filter(|r| numbers(r.tag_name.strip_prefix('v').unwrap()).unwrap() > current)
         .map(|r| authenticate_release(r, Component::Launcher, &fetch, key))
         .transpose()?;
     let runtime = rt
@@ -696,6 +731,14 @@ mod tests {
     use serde_json::{json, Value};
     use std::collections::BTreeMap;
 
+    fn base(tag: &str) -> &'static str {
+        if tag.starts_with("runtime-") {
+            RUNTIME_DOWNLOAD
+        } else {
+            LAUNCHER_DOWNLOAD
+        }
+    }
+
     struct Feed {
         key: TestKey,
         releases: Vec<Value>,
@@ -722,17 +765,18 @@ mod tests {
                 "SHA256SUMS".into(),
                 "SHA256SUMS.minisig".into(),
             ];
+            let download = base(tag);
             self.releases.push(json!({"tag_name":tag, "assets":names.iter().map(|name|
-                json!({"name":name,"browser_download_url":format!("{DOWNLOAD}/{tag}/{name}")})).collect::<Vec<_>>()}));
+                json!({"name":name,"browser_download_url":format!("{download}/{tag}/{name}")})).collect::<Vec<_>>()}));
             let manifest = format!("{:x}  ./{asset}\n", Sha256::digest(b"fixture bytes"));
             let signature = self.key.sign_as(
                 signing::Artefact::new("SHA256SUMS", version),
                 manifest.as_bytes(),
             );
             self.files
-                .insert(format!("{DOWNLOAD}/{tag}/SHA256SUMS"), manifest);
+                .insert(format!("{download}/{tag}/SHA256SUMS"), manifest);
             self.files
-                .insert(format!("{DOWNLOAD}/{tag}/SHA256SUMS.minisig"), signature);
+                .insert(format!("{download}/{tag}/SHA256SUMS.minisig"), signature);
         }
         fn check(&self, current: &str, runtime: Option<&str>) -> Result<Status> {
             check_with(
@@ -740,7 +784,7 @@ mod tests {
                 runtime,
                 Some(PathBuf::from("/fixture.AppImage")),
                 None,
-                |_| Ok(serde_json::to_string(&self.releases)?),
+                |_, _| Ok(serde_json::to_string(&self.releases)?),
                 |url, _| {
                     self.files
                         .get(url)
@@ -809,7 +853,7 @@ mod tests {
         for scenario in 0..5 {
             let mut feed = Feed::new();
             feed.release("v0.1.16");
-            let base = format!("{DOWNLOAD}/v0.1.16/");
+            let base = format!("{LAUNCHER_DOWNLOAD}/v0.1.16/");
             match scenario {
                 0 => {
                     feed.files
@@ -856,7 +900,7 @@ mod tests {
 
     #[test]
     fn release_urls_must_exactly_name_the_repository_tag_and_asset() {
-        for url in ["http://github.com/icex/ferestre/releases/download/v0.1.16/x", "https://attacker.test/file", "https://github.com/another/repo/releases/download/v0.1.16/x", "https://github.com/icex/ferestre/releases/download/v0.1.16/ferestre-0.1.16-x86_64.AppImage?token=x"] {
+        for url in ["http://github.com/amr0th/ferestre/releases/download/v0.1.16/x", "https://attacker.test/file", "https://github.com/another/repo/releases/download/v0.1.16/x", "https://github.com/amr0th/ferestre/releases/download/v0.1.16/ferestre-0.1.16-x86_64.AppImage?token=x", "https://github.com/icex/ferestre/releases/download/v0.1.16/ferestre-0.1.16-x86_64.AppImage"] {
             let mut feed=Feed::new();feed.release("v0.1.16");
             feed.releases[0]["assets"][0]["browser_download_url"]=json!(url);
             assert!(feed.check("0.1.15",None).is_err(),"{url}");
@@ -910,8 +954,10 @@ mod tests {
             Some("11.0.1"),
             None,
             None,
-            |page| {
-                calls.set(calls.get() + 1);
+            |component, page| {
+                if *component == Component::Runtime {
+                    calls.set(calls.get() + 1);
+                }
                 if page == 1 {
                     Ok(serde_json::to_string(&vec![
                         json!({"tag_name":"unrelated","assets":[]});
@@ -927,6 +973,51 @@ mod tests {
         .unwrap();
         assert_eq!(calls.get(), 2);
         assert!(status.runtime.is_some());
+    }
+
+    #[test]
+    fn each_component_is_looked_for_only_in_its_own_repository() {
+        let mut feed = Feed::new();
+        feed.release("v0.1.16");
+        feed.release("runtime-11.0.20261103.1");
+        let (launchers, runtimes) = feed.releases.split_at(1);
+        let status = check_with(
+            "0.1.15",
+            Some("11.0.1"),
+            None,
+            None,
+            // Each feed offers the other's release too: both are ignored.
+            |component, _| {
+                Ok(serde_json::to_string(&match component {
+                    Component::Launcher => [runtimes, launchers].concat(),
+                    Component::Runtime => [launchers, runtimes].concat(),
+                })?)
+            },
+            |url, _| Ok(feed.files[url].clone()),
+            &feed.key.public(),
+        )
+        .unwrap();
+        assert!(status.launcher.unwrap().url.starts_with(LAUNCHER_DOWNLOAD));
+        assert!(status.runtime.unwrap().url.starts_with(RUNTIME_DOWNLOAD));
+    }
+
+    #[test]
+    fn a_launcher_released_without_an_appimage_points_at_the_packages() {
+        let mut feed = Feed::new();
+        feed.release("v0.1.16");
+        feed.release("runtime-11.0.20261103.1");
+        feed.releases[0]["assets"] = json!([
+            {"name": "ferestre-0.1.16-x86_64.tar.zst",
+             "browser_download_url": format!("{LAUNCHER_DOWNLOAD}/v0.1.16/ferestre-0.1.16-x86_64.tar.zst")},
+            {"name": "SHA256SUMS",
+             "browser_download_url": format!("{LAUNCHER_DOWNLOAD}/v0.1.16/SHA256SUMS")},
+        ]);
+        let status = feed.check("0.1.15", Some("11.0.1")).unwrap();
+        assert!(status.launcher.is_none());
+        assert!(status.launcher_unavailable.unwrap().contains("0.1.16"));
+        assert!(status.runtime.is_some(), "the runtime is still checked");
+        let status = feed.check("0.1.16", Some("11.0.1")).unwrap();
+        assert!(status.launcher_unavailable.is_none());
     }
 
     #[test]

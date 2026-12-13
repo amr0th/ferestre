@@ -3744,8 +3744,8 @@ fn installed_summary(record: &install::Record) -> String {
 /// GitHub's release feed is public. Runtime tags share the same repository as
 /// the small launcher releases, and `runtime::latest_release` filters the two
 /// deliberately rather than relying on a mutable "latest" link.
-// Releases stay on icex/ferestre until that repository is transferred to
-// amr0th: the amr0th fork has none. Point these back at amr0th then.
+// The patched runtime is released from icex/ferestre (see the updater), and
+// install-runtime looks for it there.
 const RELEASES_API: &str = "https://api.github.com/repos/icex/ferestre/releases";
 
 /// How many pages of the release feed are read looking for a runtime. Launcher
