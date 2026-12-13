@@ -299,6 +299,66 @@ def performance(os_release, available):
     return 'gamemoderun' if available('gamemoderun') else None
 
 
+# The performance overlay is MangoHud's, configured per launch.
+OVERLAY_POSITIONS = ('top-left', 'top-right', 'bottom-left', 'bottom-right')
+OVERLAY_STYLE = ('toggle_hud=Shift_R+F12', 'background_alpha=0.45', 'round_corners=10',
+                 'font_size=20', 'hud_compact')
+OVERLAY_PRESETS = {
+    'fps': ('fps', 'frametime', 'frame_timing=0', 'cpu_stats=0', 'gpu_stats=0'),
+    'standard': ('fps', 'frametime', 'frame_timing=1', 'gpu_stats', 'gpu_temp',
+                 'cpu_stats', 'cpu_temp', 'vram', 'ram'),
+    'full': ('fps', 'frametime', 'frame_timing=1', 'gpu_name', 'gpu_stats', 'gpu_temp',
+             'gpu_junction_temp', 'gpu_mem_temp', 'gpu_core_clock', 'gpu_mem_clock', 'gpu_power',
+             'gpu_fan', 'throttling_status', 'vram', 'cpu_stats', 'cpu_temp', 'cpu_mhz',
+             'cpu_power', 'ram', 'resolution', 'vulkan_driver', 'engine_version', 'gamemode'),
+}
+
+
+def overlay_config(choice, position):
+    """The MangoHud configuration for FERESTRE_OVERLAY, or None when it is off."""
+    lines = OVERLAY_PRESETS.get((choice or '').strip().lower())
+    if lines is None:
+        return None
+    position = (position or '').strip().lower()
+    if position not in OVERLAY_POSITIONS:
+        position = 'top-left'
+    return '\n'.join((f'position={position}', *OVERLAY_STYLE, *lines)) + '\n'
+
+
+def mangohud_available(env):
+    """Whether a MangoHud Vulkan layer is installed where the loader looks."""
+    home = env.get('XDG_DATA_HOME') or str(Path(env.get('HOME', '~')).expanduser() / '.local/share')
+    data = (env.get('XDG_DATA_DIRS') or '/usr/local/share:/usr/share').split(':')
+    for base in (home, *data, '/etc'):
+        folder = Path(base) / 'vulkan/implicit_layer.d'
+        try:
+            if any('mangohud' in f.name.lower() for f in folder.glob('*.json')):
+                return True
+        except OSError:
+            continue
+    return False
+
+
+def start_overlay(env, selected):
+    """Point MangoHud at a configuration for this launch; return its file."""
+    text = overlay_config(env.get('FERESTRE_OVERLAY'), env.get('FERESTRE_OVERLAY_POSITION'))
+    if text is None:
+        return None
+    if not mangohud_available(selected):
+        print('-- the performance overlay needs MangoHud, which is not installed '
+              '(Fedora: sudo dnf install mangohud); continuing without it', file=sys.stderr)
+        return None
+    folder = env.get('XDG_RUNTIME_DIR')
+    fd, path = tempfile.mkstemp(prefix='ferestre-overlay-', suffix='.conf',
+                                dir=folder if folder and os.path.isdir(folder) else None)
+    with os.fdopen(fd, 'w') as out:
+        out.write(text)
+    selected['MANGOHUD'] = '1'
+    selected['MANGOHUD_CONFIGFILE'] = path
+    print(':: performance overlay on (MangoHud); Right Shift+F12 hides it', file=sys.stderr)
+    return path
+
+
 def stop_helper(process, group=True):
     try:
         process.wait(timeout=3)
@@ -447,6 +507,7 @@ def run(command, env, screen):
     selected, use_gamescope, native = selection(env, runtime, screen, bool(shutil.which('gamescope')))
     hold, compositor = PerformanceHold(), GamescopeHold()
     child = None
+    overlay = None
     pending = []
     def forward(signum, _):
         pending.append(signum)
@@ -486,6 +547,7 @@ def run(command, env, screen):
             print(':: using the compatibility display path (XWayland on a Wayland desktop); native Wayland requires FERESTRE_NATIVE_WAYLAND=1', file=sys.stderr)
         if wrapper == 'gamemoderun':
             command = ['gamemoderun', *command]
+        overlay = start_overlay(env, selected)
         if pending:
             return 128 + pending[0]
         # Xodus image descriptors and the GUI Stop channel must reach Proton.
@@ -496,6 +558,11 @@ def run(command, env, screen):
         code = child.wait()
         return code if code >= 0 else 128 - code
     finally:
+        if overlay is not None:
+            try:
+                os.unlink(overlay)
+            except OSError:
+                pass
         compositor.close()
         hold.close()
         for sig, handler in previous.items():

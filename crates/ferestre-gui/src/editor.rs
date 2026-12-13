@@ -188,6 +188,9 @@ fn non_empty(value: &str) -> Option<String> {
 enum OptionControl {
     Switch(&'static LaunchOption, adw::SwitchRow),
     Choice(&'static LaunchOption, adw::ComboRow),
+    /// An option set for all games in Settings: "as for all games" first,
+    /// then [`LaunchOption::game_choices`].
+    PerGame(&'static LaunchOption, adw::ComboRow),
 }
 
 impl OptionControl {
@@ -203,6 +206,12 @@ impl OptionControl {
                     .get(row.selected() as usize)
                     .and_then(|(value, _)| *value),
             ),
+            (OptionControl::PerGame(option, row), _) => (
+                option,
+                (row.selected() as usize)
+                    .checked_sub(1)
+                    .and_then(|i| option.game_choices().get(i).map(|(value, _)| *value)),
+            ),
             _ => return None,
         };
         value.map(|value| (option.key, value.to_string()))
@@ -213,20 +222,24 @@ impl OptionControl {
         let subtitle = option_subtitle(self.option(), runtime);
         match self {
             OptionControl::Switch(_, row) => row.set_subtitle(&subtitle),
-            OptionControl::Choice(_, row) => row.set_subtitle(&subtitle),
+            OptionControl::Choice(_, row) | OptionControl::PerGame(_, row) => {
+                row.set_subtitle(&subtitle)
+            }
         }
     }
 
     fn option(&self) -> &'static LaunchOption {
         match self {
-            OptionControl::Switch(option, _) | OptionControl::Choice(option, _) => option,
+            OptionControl::Switch(option, _)
+            | OptionControl::Choice(option, _)
+            | OptionControl::PerGame(option, _) => option,
         }
     }
 }
 
 /// What an option says under its title; `runtime` is the one the title would
 /// launch with, to say when it does not know a flag.
-fn option_subtitle(option: &LaunchOption, runtime: Option<&Path>) -> String {
+pub(crate) fn option_subtitle(option: &LaunchOption, runtime: Option<&Path>) -> String {
     if option.is_proton_flag() {
         if let Some(dir) = runtime {
             if launch_options::reads(dir, option.key) == Some(false) {
@@ -248,18 +261,47 @@ fn option_groups(
     sections: &[Section],
     chosen: &BTreeMap<&'static str, String>,
     runtime: Option<&Path>,
+    graphics: &BTreeMap<String, String>,
 ) -> Vec<OptionControl> {
     let mut controls = Vec::new();
     for &section in sections {
         let group = adw::PreferencesGroup::builder()
             .title(section.title())
             .build();
+        if launch_options::GLOBAL_SECTIONS.contains(&section) {
+            group.set_description(Some(
+                "Default is what Settings chooses for all games; pick a value to use another \
+                 for this game only.",
+            ));
+        }
         for option in launch_options::OPTIONS
             .iter()
             .filter(|o| o.section == section)
         {
             let value = chosen.get(option.key).map(String::as_str);
             let subtitle = option_subtitle(option, runtime);
+            if option.is_global() {
+                let all = option.label_of(graphics.get(option.key).map(String::as_str));
+                let first = format!("Default ({all})");
+                let choices = option.game_choices();
+                let labels: Vec<&str> = std::iter::once(first.as_str())
+                    .chain(choices.iter().map(|(_, label)| *label))
+                    .collect();
+                let selected = value
+                    .and_then(|v| choices.iter().position(|(c, _)| *c == v))
+                    .map_or(0, |i| i + 1);
+                let row = adw::ComboRow::builder()
+                    .title(option.title)
+                    .use_markup(false)
+                    .subtitle(&subtitle)
+                    .model(&gtk::StringList::new(&labels))
+                    .selected(selected as u32)
+                    .build();
+                row.set_tooltip_text(Some(option.key));
+                group.add(&row);
+                controls.push(OptionControl::PerGame(option, row));
+                continue;
+            }
             match option.kind {
                 Kind::Switch { on, .. } => {
                     let row = adw::SwitchRow::builder()
@@ -459,6 +501,8 @@ fn entry_at(entries: &[(PathBuf, String)], selected: u32) -> Option<&PathBuf> {
 /// What the editor is opened with besides the recipe.
 pub struct Setup {
     pub titles_dir: PathBuf,
+    /// Settings' graphics for all games, for what "as for all games" means.
+    pub graphics: BTreeMap<String, String>,
     pub runtimes: Runtimes,
     /// The neural rendering tab's content.
     pub neural: gtk::Widget,
@@ -479,6 +523,7 @@ pub fn present(
 ) {
     let Setup {
         titles_dir,
+        graphics,
         runtimes,
         neural,
         tab,
@@ -586,6 +631,7 @@ pub fn present(
             sections,
             &draft.chosen,
             runtimes.launch.as_deref(),
+            &graphics,
         ));
         stack.add_titled(&page, Some(id), title);
     }
@@ -622,7 +668,10 @@ pub fn present(
         .margin_start(12)
         .margin_end(12)
         .margin_bottom(10)
+        .css_classes(["editor-tabs"])
         .build();
+    // Pills with gaps, not one joined bar.
+    switcher.remove_css_class("linked");
     let tabs = gtk::ScrolledWindow::builder()
         .hscrollbar_policy(gtk::PolicyType::Automatic)
         .vscrollbar_policy(gtk::PolicyType::Never)
@@ -877,14 +926,16 @@ mod tests {
         let mut recipe = blank();
         recipe.launch.executable = "Game.exe".into();
         for (key, value) in [
+            ("PROTON_ENABLE_HIDRAW", "1"),
             ("FERESTRE_NATIVE_WAYLAND", "1"),
-            ("FERESTRE_PERFORMANCE", "0"),
+            // Off for this game whatever all games have.
+            ("FERESTRE_OVERLAY", "off"),
             ("DXVK_HUD", "fps"),
         ] {
             recipe.launch.env.insert(key.into(), value.into());
         }
         let draft = Draft::from_recipe(&recipe);
-        assert_eq!(draft.chosen.len(), 2);
+        assert_eq!(draft.chosen.len(), 3);
         assert_eq!(
             draft.other,
             vec![("DXVK_HUD".to_string(), "fps".to_string())]
@@ -897,11 +948,11 @@ mod tests {
         // A variable row that names a setting shown above is refused, not
         // silently merged with it.
         let clash = Draft {
-            other: vec![("FERESTRE_NATIVE_WAYLAND".into(), "1".into())],
+            other: vec![("PROTON_ENABLE_HIDRAW".into(), "1".into())],
             ..Draft::from_recipe(&recipe)
         };
         let complaint = clash.apply(&mut blank()).expect_err("refuses");
-        assert!(complaint.contains("Native Wayland"), "{complaint}");
+        assert!(complaint.contains("Raw HID"), "{complaint}");
     }
 
     #[test]

@@ -319,6 +319,60 @@ class SelectionTests(unittest.TestCase):
         self.assertNotIn('PROTON_ENABLE_WAYLAND', env)
 
 
+class OverlayTests(unittest.TestCase):
+    def setUp(self):
+        self.directory = tempfile.TemporaryDirectory(prefix='ferestre-overlay-')
+        self.root = Path(self.directory.name)
+
+    def tearDown(self):
+        self.directory.cleanup()
+
+    def layer(self):
+        write(self.root / 'share/vulkan/implicit_layer.d/MangoHud.x86_64.json', '{}')
+        return {'HOME': str(self.root / 'home'), 'XDG_DATA_DIRS': str(self.root / 'share'),
+                'XDG_RUNTIME_DIR': str(self.root)}
+
+    def test_off_and_unknown_choices_write_nothing(self):
+        for choice in (None, '', '0', 'off', 'everything'):
+            self.assertIsNone(session.overlay_config(choice, None), choice)
+
+    def test_each_preset_names_its_position_and_the_toggle(self):
+        fps = session.overlay_config('fps', 'bottom-right')
+        self.assertIn('position=bottom-right\n', fps)
+        self.assertIn('toggle_hud=Shift_R+F12\n', fps)
+        self.assertIn('gpu_stats=0\n', fps)
+        standard = session.overlay_config('Standard', 'nowhere')
+        self.assertIn('position=top-left\n', standard)
+        self.assertIn('gpu_temp\n', standard)
+        self.assertNotIn('gpu_power', standard)
+        full = session.overlay_config('full', None)
+        for item in ('gpu_junction_temp', 'gpu_power', 'gpu_fan', 'cpu_power', 'vram'):
+            self.assertIn(item + '\n', full)
+
+    def test_the_layer_is_found_in_the_data_dirs(self):
+        env = {'HOME': str(self.root / 'home'), 'XDG_DATA_DIRS': str(self.root / 'none')}
+        self.assertFalse(session.mangohud_available(env))
+        self.assertTrue(session.mangohud_available(self.layer()))
+
+    def test_a_launch_points_mangohud_at_its_own_file(self):
+        env = dict(self.layer(), FERESTRE_OVERLAY='standard')
+        selected = dict(env)
+        with patch('sys.stderr'):
+            path = session.start_overlay(env, selected)
+        self.assertEqual(selected['MANGOHUD'], '1')
+        self.assertEqual(selected['MANGOHUD_CONFIGFILE'], path)
+        self.assertTrue(Path(path).is_relative_to(self.root))
+        self.assertIn('cpu_temp', Path(path).read_text())
+
+    def test_without_mangohud_the_game_starts_without_it(self):
+        env = {'HOME': str(self.root / 'home'), 'XDG_DATA_DIRS': str(self.root / 'none'),
+               'FERESTRE_OVERLAY': 'fps'}
+        selected = dict(env)
+        with patch('sys.stderr'):
+            self.assertIsNone(session.start_overlay(env, selected))
+        self.assertNotIn('MANGOHUD', selected)
+
+
 class SessionProcessTests(unittest.TestCase):
     def test_shim_enables_the_session_once_and_preserves_the_licensed_image(self):
         with tempfile.TemporaryDirectory(prefix='ferestre-shim-session-') as directory:

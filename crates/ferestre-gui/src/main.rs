@@ -22,6 +22,7 @@ mod editor;
 mod effects;
 mod endless;
 mod folder_picker;
+mod graphics_ui;
 mod handheld;
 mod home;
 mod icons;
@@ -382,6 +383,56 @@ window.blur-ok.dialog-open .app-shell { filter: blur(14px) brightness(0.85); }
 floating-sheet > dimming, bottom-sheet > dimming { background-color: alpha(black, 0.42); }
 floating-sheet > sheet { border-radius: 18px; }
 
+/* ---- Visual refresh: depth, an accent that marks where you are, and softer
+   controls. Later rules here win over the ones above. ---- */
+/* A faint green glow behind the top of the content; the header lets it show. */
+window.ferestre-window .ferestre-content {
+  background-image: radial-gradient(ellipse 90% 340px at 50% 0, alpha(#107c10, 0.16), alpha(#107c10, 0));
+  background-repeat: no-repeat;
+}
+window.ferestre-window .ferestre-content > contents,
+window.ferestre-window .ferestre-content headerbar { background-color: transparent; }
+/* The sidebar: a hairline edge, and a green bar beside the current page. */
+window.ferestre-window .ferestre-sidebar { box-shadow: inset -1px 0 alpha(#ffffff, 0.05); }
+.ferestre-window .navigation-sidebar row:selected {
+  background-color: alpha(#ffffff, 0.08);
+  background-image: linear-gradient(#8bd77b, #8bd77b);
+  background-size: 3px 20px;
+  background-position: 0 center;
+  background-repeat: no-repeat;
+}
+.ferestre-window .navigation-sidebar row:selected:dir(rtl) { background-position: right center; }
+.ferestre-window .navigation-sidebar row:selected image { color: #8bd77b; }
+.sidebar-heading { text-transform: uppercase; font-size: 11px; letter-spacing: 0.8px; }
+.sidebar-footer button { padding: 6px 16px; }
+/* Home's section links: filled, quiet pills rather than outlines. */
+window.ferestre-window button.pill-outline {
+  background-color: alpha(#ffffff, 0.07); border: 1px solid alpha(#ffffff, 0.06);
+  min-height: 38px; font-weight: 600;
+}
+window.ferestre-window button.pill-outline:hover { background-color: alpha(#ffffff, 0.13); border-color: alpha(#ffffff, 0.12); }
+/* A card's menu button: a round glass dot that reads on any cover. */
+/* Adwaita's flat menubutton rules carry :not() states, so match them. */
+window.ferestre-window menubutton.game-more > button.toggle,
+window.ferestre-window menubutton.game-more > button.toggle:not(:hover):not(:active):not(:checked) {
+  border-radius: 999px; color: #ffffff;
+  background-color: alpha(#0b0d10, 0.55); box-shadow: 0 1px 4px alpha(black, 0.35);
+}
+window.ferestre-window menubutton.game-more > button.toggle:hover,
+window.ferestre-window menubutton.game-more > button.toggle:checked { background-color: alpha(#0b0d10, 0.85); }
+/* Covers: a hairline edge so light art does not bleed into the page. */
+button.game-tile, button.art-button { box-shadow: inset 0 0 0 1px alpha(#ffffff, 0.05); }
+button.game-tile:hover, button.art-button:hover { box-shadow: inset 0 0 0 1px alpha(#ffffff, 0.12), 0 10px 26px alpha(black, 0.45); }
+/* The launch settings tabs look like the library's. */
+stackswitcher.editor-tabs { padding: 4px; border-radius: 999px; background-color: #25282d; border-spacing: 2px; }
+stackswitcher.editor-tabs > button {
+  border-radius: 999px; border: 0; background: none; box-shadow: none;
+  padding: 4px 16px; min-height: 36px; font-weight: 600;
+}
+stackswitcher.editor-tabs > button:hover:not(:checked) { background-color: alpha(#ffffff, 0.06); }
+stackswitcher.editor-tabs > button:checked { background-color: #e4e5e7; color: #17191d; }
+/* Header buttons: round, with a soft hover. */
+window.ferestre-window .ferestre-content headerbar > windowhandle button.image-button { border-radius: 999px; }
 ";
 
 /// A toast that shows its text as written.
@@ -685,6 +736,7 @@ fn build_ui(app: &adw::Application) {
             &adw::ButtonContent::builder()
                 .icon_name("emblem-system-symbolic")
                 .label("Settings")
+                .halign(gtk::Align::Start)
                 .build(),
         )
         .halign(gtk::Align::Fill)
@@ -1877,7 +1929,11 @@ fn render_runtime(ui: &Ui, page: &gtk::Box) {
     group.add(&default_row);
     page.append(&group);
     if let Some(paths) = model.paths.clone() {
+        let runtime = model.runtime.as_ref().map(|rt| rt.path.clone());
         drop(model);
+        for graphics in graphics_ui::settings_groups(ui, &paths, runtime.as_deref()) {
+            page.append(&graphics);
+        }
         page.append(&neural_ui::settings_group(ui, &paths));
     }
 }
@@ -6158,6 +6214,14 @@ fn open_editor_on(ui: &Ui, product_id: &str, name: &str, tab: Option<&'static st
         return;
     };
 
+    // What "as for all games" is, for the editor to say.
+    let graphics = ui
+        .model
+        .borrow()
+        .paths
+        .as_ref()
+        .and_then(|p| ferestre_core::settings::graphics(p.config_dir()).ok())
+        .unwrap_or_default();
     let window = ui.window.clone();
     let ui = ui.clone();
     let reset_ui = ui.clone();
@@ -6168,6 +6232,7 @@ fn open_editor_on(ui: &Ui, product_id: &str, name: &str, tab: Option<&'static st
         recipe,
         editor::Setup {
             titles_dir,
+            graphics,
             runtimes,
             neural: neural_ui::tab(&ui, product_id),
             tab,

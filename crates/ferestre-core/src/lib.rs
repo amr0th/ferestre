@@ -25,6 +25,7 @@ pub mod client_deps;
 pub mod cloud_saves;
 pub mod cpu_topology;
 pub mod diagnostics;
+pub mod fsr4;
 pub mod gamepass;
 pub mod http;
 pub mod install;

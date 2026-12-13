@@ -37,6 +37,8 @@ Requires:       util-linux
 # gtk4 and libadwaita, for ferestre-gui, come from the binaries' own
 # library requirements.
 Requires:       hicolor-icon-theme
+# The performance overlay (FERESTRE_OVERLAY).
+Recommends:     mangohud
 
 %description
 Ferestre installs and starts Xbox PC and Game Pass games on Linux with a

@@ -25,6 +25,26 @@ format and other recipe fields, see [Recipes](RECIPES.md) and the
 | Arguments | Command-line arguments for a local game. |
 | Wrapper commands | Commands that wrap a local game's launch, such as `gamemoderun`. |
 
+## Settings for all games
+
+The **Display** and **Upscaling** settings follow the graphics card and the
+screen more than the game, so they can be chosen once in **Settings**, under
+**Display and performance for all games** and **Upscaling for all games**.
+Ferestre keeps them in `~/.config/ferestre/settings.toml`:
+
+```toml
+[graphics]
+FERESTRE_OVERLAY = "standard"
+PROTON_FSR4_UPGRADE = "1"
+```
+
+In a game's launch settings each of them starts at **Default (…)**, which is
+the value for all games. Choosing a value there uses it for that game only:
+a switch writes `1` or `0`, and the overlay writes `off` or `top-left` where
+"off" or "top left" must win over all games. A shipped recipe that needs a
+value for its game keeps it too. The order is: the game's own value, then the
+value for all games, then Ferestre's default.
+
 ## Display
 
 | Setting | Variable | What it controls |
@@ -34,6 +54,8 @@ format and other recipe fields, see [Recipes](RECIPES.md) and the
 | Fullscreen scaling | `FERESTRE_GAMESCOPE_RESOLUTION` | Renders at 1280×720 on larger displays and scales to fullscreen with Gamescope, preserving aspect ratio. A regular borderless launch remains available when Gamescope is disabled or unavailable. |
 | Automatic HDR | `PROTON_ENABLE_HDR` | Allows HDR when supported by the monitor and display path. Turn it off to set `0` for the game. |
 | Performance profile while playing | `FERESTRE_PERFORMANCE` | Allows Ferestre to use the CachyOS performance profile or GameMode while the game runs. Turn it off to set `0`. |
+| Performance overlay | `FERESTRE_OVERLAY` | Shows a MangoHud overlay over the game: **Frame rate** (`fps`), **Frame rate, temperatures and load** (`standard`: frame time graph, GPU and CPU load and temperature, VRAM, RAM) or **Everything** (`full`: also GPU hotspot and memory temperature, clocks, power, fan, throttling, CPU clock and power, resolution, driver and engine). Right Shift+F12 hides and shows it. Needs MangoHud (`sudo dnf install mangohud`); without it the game starts without the overlay. |
+| Overlay position | `FERESTRE_OVERLAY_POSITION` | The corner for the overlay: `top-left` (the default), `top-right`, `bottom-left` or `bottom-right`. |
 | Desktop integration | `FERESTRE_DESKTOP_INTEGRATION` | Lets Ferestre choose the display path, HDR and performance profile automatically. Turn it off (`0`) to use the older launch path. |
 
 See [Desktop integration](DESKTOP-INTEGRATION.md) for display-path and host requirements.
@@ -72,13 +94,26 @@ for host packages.
 | Setting | Variable | What it controls |
 |---|---|---|
 | OptiScaler from Proton | `PROTON_USE_OPTISCALER` | Asks Proton to download and load its OptiScaler. Use one OptiScaler installation route per game. |
-| FSR 4 upgrade | `PROTON_FSR4_UPGRADE` | Uses FSR 4 where the game uses FSR 3.1. |
-| FSR 4 indicator | `PROTON_FSR4_INDICATOR` | Shows an on-screen indication when FSR 4 is active. |
+| FSR 4 upgrade | `PROTON_FSR4_UPGRADE` | Uses FSR 4 where the game uses FSR 3.1, on Radeon RX 9000 cards. Ferestre provides it with any runtime: see below. |
+| FSR 4 indicator | `PROTON_FSR4_INDICATOR` | Shows an on-screen indication when FSR 4 is active (`FSR_WATERMARK`). |
 | FSR 3 upgrade | `PROTON_FSR3_UPGRADE` | Uses a newer FSR 3 implementation than the game ships. |
 | FSR frame generation upgrade | `PROTON_MLFG_UPGRADE` | Uses the machine-learning implementation where the game uses FSR frame generation. |
 | DLSS upgrade | `PROTON_DLSS_UPGRADE` | Uses a newer DLSS library for supported NVIDIA GPUs. |
 | DLSS indicator | `PROTON_DLSS_INDICATOR` | Shows an on-screen indication when DLSS is active. |
 | XeSS upgrade | `PROTON_XESS_UPGRADE` | Uses a newer XeSS implementation than the game ships. |
+
+The other upscaling settings are Proton's own, and a runtime that does not
+know one says so under it. FSR 4 is different. The runtime's Wine
+already hands FSR 3.1 to FSR 4 when `FSR4_UPGRADE=1`, and its vkd3d-proton
+does the work on the card. What is missing outside Steam is AMD's FSR 4
+library, `amdxcffx64.dll`. With **FSR 4 upgrade** on, Ferestre downloads
+version 4.1.1 of it the first time, from the same place GE-Proton and umu use
+(loathingkernel.github.io/proton-upscalers). It keeps the file only if its
+SHA-256 matches the pinned value, stores it under
+`~/.local/state/ferestre/upscalers/fsr4`, copies it into the game prefix's
+`system32` before each launch, and sets `FSR4_UPGRADE=1`. A game that has no
+prefix yet gets FSR 4 from its second launch. If the download fails, the game
+starts with its own FSR.
 
 ## Proton
 

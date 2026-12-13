@@ -5,11 +5,17 @@
 //! never holds such a URL), and `[dlssnr] menu-key`, the key that opens
 //! DLSSNR-AMD's NR Control menu in every game.
 //!
+//! `[graphics]` holds the display and upscaling launch options chosen for
+//! every game at once: `KEY = "value"`, with the variables and values of
+//! [`crate::launch_options`]'s [`GLOBAL_SECTIONS`](crate::launch_options::GLOBAL_SECTIONS).
+//! A title's own `[launch.env]` wins over them.
+//!
 //! The file is edited as a plain TOML table, so tables and keys this build
 //! does not know survive a write.
 
 use crate::paths::Paths;
 use anyhow::{anyhow, bail, Result};
+use std::collections::BTreeMap;
 use std::path::{Path, PathBuf};
 
 pub const FILE: &str = "settings.toml";
@@ -17,6 +23,7 @@ pub const FILE: &str = "settings.toml";
 pub const DLL_URL_ENV: &str = "FERESTRE_DLSSNR_DLL_URL";
 
 const TABLE: &str = "dlssnr";
+const GRAPHICS: &str = "graphics";
 const DLL_URL: &str = "dll-url";
 const MENU_KEY: &str = "menu-key";
 /// NR Control's key when none is set. Upstream's End is missing from many
@@ -110,7 +117,7 @@ pub fn set_dlssnr_menu_key(config_dir: &Path, key: Option<&str>) -> Result<()> {
     if let Some(key) = key {
         check_menu_key(key)?;
     }
-    set(config_dir, MENU_KEY, key)
+    set(config_dir, TABLE, MENU_KEY, key)
 }
 
 /// Set or, with `None`, remove `[dlssnr] dll-url`. Only `https://` URLs.
@@ -118,24 +125,63 @@ pub fn set_dlssnr_dll_url(config_dir: &Path, url: Option<&str>) -> Result<()> {
     if let Some(url) = url {
         check_https(url)?;
     }
-    set(config_dir, DLL_URL, url)
+    set(config_dir, TABLE, DLL_URL, url)
 }
 
-/// Set or, with `None`, remove one key of `[dlssnr]`, keeping the rest.
-fn set(config_dir: &Path, name: &str, value: Option<&str>) -> Result<()> {
+/// `[graphics]`: the launch options every game gets unless its recipe says
+/// otherwise. A key that is not one of those options, or a value it cannot
+/// take, is left out, so a hand edit cannot set anything else this way.
+pub fn graphics(config_dir: &Path) -> Result<BTreeMap<String, String>> {
+    let table = read(config_dir)?;
+    let mut chosen = BTreeMap::new();
+    let Some(section) = table.get(GRAPHICS).and_then(toml::Value::as_table) else {
+        return Ok(chosen);
+    };
+    for (key, value) in section {
+        let Some(value) = value.as_str() else {
+            continue;
+        };
+        if crate::launch_options::find(key).is_some_and(|o| o.is_global() && o.represents(value)) {
+            chosen.insert(key.clone(), value.to_string());
+        }
+    }
+    Ok(chosen)
+}
+
+/// Set or, with `None`, remove one option of `[graphics]`.
+pub fn set_graphics(config_dir: &Path, key: &str, value: Option<&str>) -> Result<()> {
+    let Some(option) = crate::launch_options::find(key).filter(|o| o.is_global()) else {
+        bail!("{key} is not a graphics setting for all games");
+    };
+    if let Some(value) = value {
+        if !option.represents(value) {
+            bail!("{value:?} is not a value of {key}");
+        }
+    }
+    set(config_dir, GRAPHICS, key, value)
+}
+
+/// Set or, with `None`, remove one key of a table, keeping the rest.
+fn set(config_dir: &Path, table_name: &str, name: &str, value: Option<&str>) -> Result<()> {
     let mut table = read(config_dir)?;
     match value {
         Some(value) => {
             let section = table
-                .entry(TABLE)
+                .entry(table_name)
                 .or_insert_with(|| toml::Value::Table(toml::Table::new()));
             let Some(section) = section.as_table_mut() else {
-                bail!("{}: {TABLE} is not a table", file(config_dir).display());
+                bail!(
+                    "{}: {table_name} is not a table",
+                    file(config_dir).display()
+                );
             };
             section.insert(name.into(), toml::Value::String(value.into()));
         }
         None => {
-            let now_empty = match table.get_mut(TABLE).and_then(toml::Value::as_table_mut) {
+            let now_empty = match table
+                .get_mut(table_name)
+                .and_then(toml::Value::as_table_mut)
+            {
                 Some(section) => {
                     section.remove(name);
                     section.is_empty()
@@ -143,7 +189,7 @@ fn set(config_dir: &Path, name: &str, value: Option<&str>) -> Result<()> {
                 None => false,
             };
             if now_empty {
-                table.remove(TABLE);
+                table.remove(table_name);
             }
         }
     }
@@ -257,5 +303,24 @@ mod tests {
         let p = paths(home.path(), Some("http://example.invalid/a"));
         let err = dlssnr_dll_url(&p).unwrap_err().to_string();
         assert!(err.contains(DLL_URL_ENV), "{err}");
+    }
+
+    #[test]
+    fn graphics_settings_keep_only_global_options() {
+        let dir = tempfile::tempdir().unwrap();
+        set_graphics(dir.path(), "FERESTRE_OVERLAY", Some("full")).unwrap();
+        set_graphics(dir.path(), "PROTON_FSR4_UPGRADE", Some("1")).unwrap();
+        assert!(set_graphics(dir.path(), "XGR_STORE_CATALOG", Some("1")).is_err());
+        assert!(set_graphics(dir.path(), "FERESTRE_OVERLAY", Some("loud")).is_err());
+        // A hand edit naming something else is not passed on.
+        let path = dir.path().join(FILE);
+        let text = std::fs::read_to_string(&path).unwrap() + "LD_PRELOAD = \"/x.so\"\n";
+        std::fs::write(&path, text).unwrap();
+        let chosen = graphics(dir.path()).unwrap();
+        assert_eq!(chosen.len(), 2, "{chosen:?}");
+        assert_eq!(chosen["FERESTRE_OVERLAY"], "full");
+        set_graphics(dir.path(), "FERESTRE_OVERLAY", None).unwrap();
+        set_graphics(dir.path(), "PROTON_FSR4_UPGRADE", None).unwrap();
+        assert!(graphics(dir.path()).unwrap().is_empty());
     }
 }

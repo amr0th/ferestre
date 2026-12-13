@@ -36,6 +36,14 @@ image view shows it in the game's `EasyAntiCheat` directory through a
 read-only overlay; the installed package is not changed. To use your own copy
 instead, set `FERESTRE_EAC_LINUX_LIBRARY` to its path.
 
+## FSR 4 (optional)
+
+Only when **FSR 4 upgrade** is on, for a game or for all games: Ferestre
+downloads AMD's FSR 4 library (`amdxcffx64.dll` 4.1.1, xz-compressed, about
+14 MB) from loathingkernel.github.io/proton-upscalers, the source GE-Proton
+and umu use. It unpacks the library with `xz` and keeps it only if its SHA-256
+matches the pinned value. See [Launch options](LAUNCH-OPTIONS.md#upscaling).
+
 ## Neural rendering (optional)
 
 Only for the experimental [neural rendering](NEURAL-RENDERING.md): an AMD

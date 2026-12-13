@@ -1783,6 +1783,11 @@ fn prepare_launch(
             .map(str::to_string),
         game_dir: Some(paths.install_dir(&recipe)?),
         prefix_dir: Some(prefix),
+        // A settings file that cannot be read should not stop a game.
+        graphics: ferestre_core::settings::graphics(paths.config_dir()).unwrap_or_else(|e| {
+            eprintln!("-- graphics settings ignored: {e:#}");
+            Default::default()
+        }),
     };
     let mut plan = launch::plan(&recipe, &dirs, &options);
     if !own_xuid {
@@ -1838,6 +1843,7 @@ fn prepare_launch(
         &recipe.launch.executable,
         request.dry_run,
     );
+    add_fsr4(&mut plan, paths.state_dir(), request.dry_run);
     // A dry run shows what a launch would add, reading only; a real launch
     // decides in `launch_prepared`, after its check.
     if request.dry_run {
@@ -4787,6 +4793,53 @@ fn add_anticheat_runtimes(
         }
     }
     add_eac_linux_library(plan, &root, dry_run);
+}
+
+/// FSR 4, when a game's settings or Settings for all games ask for it: AMD's
+/// library goes into the prefix and Wine's `amdxc64` is told to use it. A
+/// failed download warns and the game starts with its own FSR. A dry run
+/// never downloads or writes.
+fn add_fsr4(plan: &mut launch::Plan, state_dir: &Path, dry_run: bool) {
+    use ferestre_core::fsr4::{self, LIBRARY};
+    let asked = |key: &str| fsr4::on(std::env::var(key).ok().as_deref().or_else(|| plan.get(key)));
+    if !asked(fsr4::UPGRADE_ENV) {
+        return;
+    }
+    let indicator = asked(fsr4::INDICATOR_ENV);
+    let root = fsr4::dir(state_dir);
+    let Some(compat) = plan.get("STEAM_COMPAT_DATA_PATH").map(PathBuf::from) else {
+        eprintln!("-- FSR 4 needs a Proton prefix; this launch has none");
+        return;
+    };
+    let found = if dry_run {
+        fsr4::installed(&root, &LIBRARY).ok_or_else(|| anyhow::anyhow!("not downloaded yet"))
+    } else {
+        if fsr4::installed(&root, &LIBRARY).is_none() {
+            eprintln!(":: downloading AMD's FSR {} library", LIBRARY.version);
+        }
+        fsr4::ensure(&root, &LIBRARY)
+            .and_then(|file| fsr4::place(&file, &compat, &LIBRARY).map(|placed| (file, placed)))
+            .map(|(file, placed)| {
+                if placed == fsr4::Placed::NoPrefix {
+                    eprintln!(
+                        "-- FSR 4 starts from the next launch: Proton makes this game's prefix now"
+                    );
+                }
+                file
+            })
+    };
+    match found {
+        Ok(_) => {
+            for (key, value) in fsr4::environment(indicator) {
+                if std::env::var_os(key).is_none() {
+                    plan.env_set
+                        .entry(key.into())
+                        .or_insert_with(|| value.into());
+                }
+            }
+        }
+        Err(e) => eprintln!("-- FSR 4 is unavailable, so the game uses its own FSR: {e:#}"),
+    }
 }
 
 /// A recipe asks for EAC's Linux library with `FERESTRE_EAC_LINUX_LIBRARY =

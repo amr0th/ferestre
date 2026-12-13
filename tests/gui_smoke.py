@@ -1711,7 +1711,9 @@ print(":: done", flush=True)
         # Settings are switches and menus, so nobody has to know a variable's
         # name; anything else goes in a list of its own.
         # They are spread over tabs, and only the shown tab's are readable.
-        for tab, settings in (("Display", ("Native Wayland", "Gamescope")),
+        # Display and upscaling default to Settings' graphics for all games,
+        # and each game can choose otherwise.
+        for tab, settings in (("Display", ("Native Wayland", "Gamescope", "Performance overlay")),
                               ("Compatibility", ("Strict manual task queues", "Easy Anti-Cheat Linux library")),
                               ("Upscaling", ("FSR 4 upgrade",)),
                               ("Proton", ("Runtime", "No NVIDIA API")),
@@ -1802,8 +1804,8 @@ print(":: done", flush=True)
         editable = executable.get_editable_text_iface()
         check(editable is not None, "and editable", frame)
         Atspi.EditableText.set_text_contents(editable, "SmokeTest/Changed.exe")
-        click_named(app, "Display")
-        click_named(frame, "Native Wayland")
+        click_named(app, "Compatibility")
+        click_named(frame, "Raw HID for PlayStation controllers")
         click_named(app, "Variables")
         click_named(frame, "Add a variable")
         for field, value in (("Variable name", "SMOKE_TEST_VARIABLE"), ("Variable value", "kept")):
@@ -1831,7 +1833,7 @@ print(":: done", flush=True)
         )
         environment = tomllib.loads(body)["launch"].get("env", {})
         check(
-            environment.get("FERESTRE_NATIVE_WAYLAND") == "1",
+            environment.get("PROTON_ENABLE_HIDRAW") == "1",
             f"the switch wrote its variable ({environment})",
         )
         check(

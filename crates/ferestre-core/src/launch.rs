@@ -178,6 +178,10 @@ pub struct Options {
 
     /// Overrides the prefix, from the recipe's `install.prefix-env`.
     pub prefix_dir: Option<PathBuf>,
+
+    /// Settings' `[graphics]`: display and upscaling options for every game.
+    /// The recipe's own `[launch.env]` comes after them and wins.
+    pub graphics: BTreeMap<String, String>,
 }
 
 /// A process to start: everything, and nothing more.
@@ -321,9 +325,13 @@ pub fn plan(recipe: &Recipe, dirs: &Dirs, options: &Options) -> Plan {
         env_set.insert("XGR_XUID".into(), xuid.clone());
     }
 
-    // Last, so a recipe can override anything above it. That is deliberate: the
-    // defaults are what every title needs, and a title that needs something
-    // different is exactly what a recipe is for.
+    // The person's graphics settings for all games, then the recipe's own
+    // values. Last, so a recipe can override anything above it. That is
+    // deliberate: the defaults are what every title needs, and a title that
+    // needs something different is exactly what a recipe is for.
+    for (key, value) in &options.graphics {
+        env_set.insert(key.clone(), value.clone());
+    }
     for (key, value) in &recipe.launch.env {
         env_set.insert(key.clone(), value.clone());
     }
@@ -406,6 +414,9 @@ fn local_plan(recipe: &Recipe, dirs: &Dirs, options: &Options) -> Plan {
     env_set.insert("XODUS_GAMES_DIR".into(), string(&dirs.games_dir));
     env_set.insert("XODUS_PROTON_DIR".into(), string(&dirs.proton_dir));
     env_set.insert("XODUS_STEAM_DIR".into(), string(&dirs.steam_dir));
+    for (key, value) in &options.graphics {
+        env_set.insert(key.clone(), value.clone());
+    }
     for (key, value) in &recipe.launch.env {
         env_set.insert(key.clone(), value.clone());
     }
@@ -492,6 +503,33 @@ summary = "Runs."
 "#
         );
         Recipe::parse(&text).expect("fixture should parse")
+    }
+
+    #[test]
+    fn graphics_settings_reach_every_game_and_a_recipe_wins() {
+        let options = Options {
+            graphics: [
+                ("FERESTRE_OVERLAY".to_string(), "standard".to_string()),
+                ("FERESTRE_NATIVE_WAYLAND".to_string(), "1".to_string()),
+            ]
+            .into_iter()
+            .collect(),
+            ..Options::default()
+        };
+        let plain = plan(&recipe(""), &dirs(), &options);
+        assert_eq!(plain.get("FERESTRE_OVERLAY"), Some("standard"));
+        assert_eq!(plain.get("FERESTRE_NATIVE_WAYLAND"), Some("1"));
+        let own = plan(
+            &recipe("[launch.env]\nFERESTRE_NATIVE_WAYLAND = \"0\"\n"),
+            &dirs(),
+            &options,
+        );
+        assert_eq!(
+            own.get("FERESTRE_NATIVE_WAYLAND"),
+            Some("0"),
+            "the recipe wins"
+        );
+        assert_eq!(own.get("FERESTRE_OVERLAY"), Some("standard"));
     }
 
     #[test]

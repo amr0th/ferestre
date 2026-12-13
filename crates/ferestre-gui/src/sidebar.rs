@@ -642,7 +642,7 @@ pub(crate) fn set_compact(ui: &Ui, compact: bool) {
                 content.set_halign(if compact {
                     gtk::Align::Center
                 } else {
-                    gtk::Align::Fill
+                    gtk::Align::Start
                 });
             }
         }

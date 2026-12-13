@@ -71,13 +71,65 @@ impl LaunchOption {
     /// Proton builds differ in which of these they know; see [`reads`].
     pub fn is_proton_flag(&self) -> bool {
         matches!(self.section, Section::Upscaling | Section::Proton)
+            && !PROVIDED_BY_FERESTRE.contains(&self.key)
     }
 
     /// Whether a recipe value can be shown by this option's control.
     pub fn represents(&self, value: &str) -> bool {
-        match self.kind {
+        let natural = match self.kind {
             Kind::Switch { on, off } => on == Some(value) || off == Some(value),
             Kind::Choice(choices) => choices.iter().any(|(v, _)| *v == Some(value)),
+        };
+        natural || (self.is_global() && self.game_choices().iter().any(|(v, _)| *v == value))
+    }
+
+    /// For an option set for all games: the values a single game can choose
+    /// instead, each written out, so that "off" for one game is not mistaken
+    /// for "as for all games". A choice whose default has no value of its own
+    /// (Gamescope's Automatic) cannot be chosen against the setting for all.
+    pub fn game_choices(&self) -> Vec<(&'static str, &'static str)> {
+        match self.kind {
+            Kind::Switch { on, off } => {
+                vec![(on.unwrap_or("1"), "On"), (off.unwrap_or("0"), "Off")]
+            }
+            Kind::Choice(choices) => choices
+                .iter()
+                .filter_map(|(value, label)| value.or(self.default_value()).map(|v| (v, *label)))
+                .collect(),
+        }
+    }
+
+    /// The written-out value that means the same as leaving this option out.
+    fn default_value(&self) -> Option<&'static str> {
+        match self.key {
+            "FERESTRE_OVERLAY" => Some("off"),
+            "FERESTRE_OVERLAY_POSITION" => Some("top-left"),
+            _ => None,
+        }
+    }
+
+    /// What the option is when `value` is its setting, `None` for unset.
+    pub fn label_of(&self, value: Option<&str>) -> &'static str {
+        match self.kind {
+            Kind::Switch { on, off } => {
+                let is_on = match value {
+                    None => on.is_none(),
+                    Some(v) => on == Some(v) || (off != Some(v) && v != "0" && !v.is_empty()),
+                };
+                if is_on {
+                    "On"
+                } else {
+                    "Off"
+                }
+            }
+            Kind::Choice(choices) => {
+                let value = value.filter(|v| Some(*v) != self.default_value());
+                choices
+                    .iter()
+                    .find(|(v, _)| *v == value)
+                    .or(choices.first())
+                    .map_or("", |(_, label)| *label)
+            }
         }
     }
 }
@@ -152,6 +204,32 @@ pub const OPTIONS: &[LaunchOption] = &[
         title: "Performance profile while playing",
         help: "Hold the CachyOS performance profile, or use GameMode elsewhere, while the game runs.",
         kind: SWITCH_OFF,
+        capability: None,
+    },
+    LaunchOption {
+        key: "FERESTRE_OVERLAY",
+        section: Section::Display,
+        title: "Performance overlay",
+        help: "Show frame rate, temperatures and load over the game, through MangoHud, which must be installed. Right Shift+F12 hides and shows it.",
+        kind: Kind::Choice(&[
+            (None, "Off"),
+            (Some("fps"), "Frame rate"),
+            (Some("standard"), "Frame rate, temperatures and load"),
+            (Some("full"), "Everything: clocks, power, fans, VRAM"),
+        ]),
+        capability: None,
+    },
+    LaunchOption {
+        key: "FERESTRE_OVERLAY_POSITION",
+        section: Section::Display,
+        title: "Overlay position",
+        help: "The corner of the screen the performance overlay sits in.",
+        kind: Kind::Choice(&[
+            (None, "Top left"),
+            (Some("top-right"), "Top right"),
+            (Some("bottom-left"), "Bottom left"),
+            (Some("bottom-right"), "Bottom right"),
+        ]),
         capability: None,
     },
     LaunchOption {
@@ -236,7 +314,7 @@ pub const OPTIONS: &[LaunchOption] = &[
         Section::Upscaling,
         "PROTON_FSR4_UPGRADE",
         "FSR 4 upgrade",
-        "Use FSR 4 where the game uses FSR 3.1.",
+        "Use FSR 4 where the game uses FSR 3.1. Ferestre downloads AMD's FSR 4 library, checked against its known hash, into the game's prefix. Radeon RX 9000 cards.",
     ),
     flag(
         Section::Upscaling,
@@ -368,6 +446,10 @@ pub const OPTIONS: &[LaunchOption] = &[
     ),
 ];
 
+/// Proton's names for settings Ferestre carries out itself, whatever the
+/// runtime's Proton knows: see `crate::fsr4`.
+pub const PROVIDED_BY_FERESTRE: [&str; 2] = [crate::fsr4::UPGRADE_ENV, crate::fsr4::INDICATOR_ENV];
+
 /// Whether the Proton in `runtime` reads `key`, going by its scripts.
 /// `None` when there is no script to look in.
 pub fn reads(runtime: &Path, key: &str) -> Option<bool> {
@@ -397,6 +479,17 @@ fn scripts(runtime: &Path) -> Vec<String> {
 fn names(text: &str, key: &str) -> bool {
     text.split(|c: char| !c.is_ascii_alphanumeric() && c != '_')
         .any(|word| word == key)
+}
+
+/// The sections chosen once for every game, in Settings, rather than in each
+/// game's editor: they follow the graphics card and the screen, not the game.
+pub const GLOBAL_SECTIONS: [Section; 2] = [Section::Display, Section::Upscaling];
+
+impl LaunchOption {
+    /// Whether this option is one of the settings for all games.
+    pub fn is_global(&self) -> bool {
+        GLOBAL_SECTIONS.contains(&self.section)
+    }
 }
 
 pub fn find(key: &str) -> Option<&'static LaunchOption> {
@@ -477,6 +570,27 @@ mod tests {
             .iter()
             .map(|(k, v)| (k.to_string(), v.to_string()))
             .collect()
+    }
+
+    #[test]
+    fn a_game_can_turn_a_setting_for_all_games_off() {
+        let overlay = find("FERESTRE_OVERLAY").unwrap();
+        assert_eq!(overlay.game_choices()[0], ("off", "Off"));
+        assert!(overlay.represents("off"));
+        assert_eq!(overlay.label_of(Some("off")), "Off");
+        assert_eq!(overlay.label_of(Some("full")), overlay.game_choices()[3].1);
+        let wayland = find("FERESTRE_NATIVE_WAYLAND").unwrap();
+        assert_eq!(wayland.game_choices(), vec![("1", "On"), ("0", "Off")]);
+        assert!(wayland.represents("0"));
+        assert_eq!(wayland.label_of(None), "Off");
+        let hdr = find("PROTON_ENABLE_HDR").unwrap();
+        assert_eq!(hdr.game_choices(), vec![("1", "On"), ("0", "Off")]);
+        assert_eq!(hdr.label_of(None), "On", "on unless turned off");
+        // Automatic has no value to write, so a game cannot pick it over all.
+        let gamescope = find("FERESTRE_GAMESCOPE").unwrap();
+        assert_eq!(gamescope.game_choices().len(), 2);
+        // Only options for all games gain the written-out values.
+        assert!(!find("PROTON_ENABLE_HIDRAW").unwrap().represents("0"));
     }
 
     #[test]
@@ -593,6 +707,10 @@ mod tests {
         ]));
         assert_eq!(split.chosen.len(), 1);
         assert!(find("PROTON_USE_OPTISCALER").unwrap().is_proton_flag());
+        assert!(
+            !find("PROTON_FSR4_UPGRADE").unwrap().is_proton_flag(),
+            "Ferestre provides it"
+        );
         assert_eq!(split.other.len(), 2, "a version and an unknown flag");
     }
 
