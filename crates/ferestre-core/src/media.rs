@@ -1,6 +1,9 @@
 //! Diagnose the bundled GStreamer plugin with the same library search path as
-//! Proton. A current system FFmpeg cannot satisfy the FFmpeg 4 ABI it needs,
-//! but a Steam install ships those sonames and Proton puts them first.
+//! Proton. A current system FFmpeg cannot satisfy the FFmpeg 4 ABI it needs.
+//! A Steam install ships those sonames, but scripts/proton-wine-shim.sh tells
+//! Proton to skip them (PROTON_PREFER_SYSTEM_FFMPEG=1, because Steam's ffmpeg
+//! has no H.264 decoder outside Steam), so a launch needs the system's
+//! FFmpeg 4: ffmpeg4.4 on Arch, compat-ffmpeg4 on Fedora.
 
 use crate::launch::Plan;
 use anyhow::{bail, Context, Result};
@@ -24,6 +27,9 @@ pub fn missing_libav_dependencies(
     steam: Option<&Path>,
     inherited: Option<&OsStr>,
 ) -> Result<Vec<String>> {
+    let steam = steam.filter(|_| {
+        uses_steam_ffmpeg(std::env::var("PROTON_PREFER_SYSTEM_FFMPEG").ok().as_deref())
+    });
     let plugin = runtime.join("files/lib/x86_64-linux-gnu/gstreamer-1.0/libgstlibav.so");
     if !plugin.is_file() {
         bail!("the runtime has no 64-bit GStreamer libav plugin");
@@ -89,6 +95,13 @@ fn proton_library_path(
     search
 }
 
+/// Whether Proton puts Steam's ffmpeg on the library path, given
+/// PROTON_PREFER_SYSTEM_FFMPEG. Unset means the shim's default, "1": Proton
+/// skips it.
+pub fn uses_steam_ffmpeg(prefer_system: Option<&str>) -> bool {
+    prefer_system == Some("0")
+}
+
 pub(crate) fn missing_from_ldd(output: &str) -> Vec<String> {
     output
         .lines()
@@ -112,6 +125,20 @@ mod tests {
             vec!["libavcodec.so.58", "libavfilter.so.7"]
         );
         assert!(missing_from_ldd("libc.so.6 => /usr/lib/libc.so.6 (0x123)").is_empty());
+    }
+
+    #[test]
+    fn steam_ffmpeg_is_used_only_when_the_shim_is_told_to() {
+        assert!(!uses_steam_ffmpeg(None));
+        assert!(!uses_steam_ffmpeg(Some("1")));
+        assert!(uses_steam_ffmpeg(Some("0")));
+        let shim = include_str!("../../../scripts/proton-wine-shim.sh");
+        assert!(
+            shim.contains(
+                r#"export PROTON_PREFER_SYSTEM_FFMPEG="${PROTON_PREFER_SYSTEM_FFMPEG:-1}""#
+            ),
+            "the shim's default changed: update uses_steam_ffmpeg"
+        );
     }
 
     #[test]

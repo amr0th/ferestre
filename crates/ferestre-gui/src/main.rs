@@ -4431,7 +4431,7 @@ fn warn_about_media(ui: &Ui, product_id: &str) {
         .await;
         if let Ok(Ok(missing)) = checked {
             if !missing.is_empty() {
-                let message = format!("Videos may be black or silent: missing {}. Fedora: install compat-ffmpeg4 from RPM Fusion. Run ferestre doctor for details.", missing.join(", "));
+                let message = format!("Videos may be black or silent: missing {}. Arch/CachyOS: install ffmpeg4.4. Fedora: install compat-ffmpeg4 from RPM Fusion. Run ferestre doctor for details.", missing.join(", "));
                 ui.toasts.add_toast(
                     adw::Toast::builder()
                         .title(&message)

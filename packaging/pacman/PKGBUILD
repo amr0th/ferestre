@@ -26,11 +26,15 @@ depends=(
   # TLS and D-Bus.
   'gtk3' 'webkit2gtk-4.1' 'openssl' 'dbus'
   'hicolor-icon-theme'
+  # The runtime's GStreamer libav plugin needs FFmpeg 4. The launch tells
+  # Proton to use the system's rather than Steam's, which cannot decode
+  # H.264 outside Steam: without it, games crash or stay black on their
+  # loading-screen and cutscene videos.
+  'ffmpeg4.4'
 )
 optdepends=(
   'mangohud: the performance overlay (FERESTRE_OVERLAY)'
   'sdl2-compat: PlayStation controllers'
-  'ffmpeg4.4: cutscenes and other video in games'
   'lib32-glibc: Wine'"'"'s 32-bit helpers'
   'lib32-gcc-libs: Wine'"'"'s 32-bit helpers'
   'steam: games installed by Steam, and Steam shortcuts'
