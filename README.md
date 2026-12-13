@@ -77,7 +77,7 @@ printf '\n[ferestre]\nServer = https://raw.githubusercontent.com/amr0th/ferestre
 sudo pacman -Syu ferestre
 ```
 
-Arch users can also use the [AUR packages](packaging/aur/README.md). On CachyOS, `./install-cachyos.sh` in a checkout installs the packages, then builds and installs Ferestre into `~/.local`. For other source builds, see [CONTRIBUTING.md](CONTRIBUTING.md).
+Arch users can also use the [AUR packages](packaging/aur/README.md). On CachyOS, `./install-cachyos.sh` in a checkout installs the packages, then builds and installs Ferestre into `~/.local`. `./uninstall.sh` removes such an install again (`--purge` also removes settings, accounts and runtimes); do that before switching to the `[ferestre]` package, whose menu entry it would otherwise hide. For other source builds, see [CONTRIBUTING.md](CONTRIBUTING.md).
 
 ### 2. Set up the runtime and sign in
 
