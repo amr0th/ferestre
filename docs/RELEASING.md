@@ -359,11 +359,22 @@ unsigned one, which changes its SHA-256: put the new one in the release
 notes. It also rewrites `fedora/x86_64/repodata` and signs `repomd.xml`.
 
 The signing key is RSA 4096,
-`F770 AC42 CAF0 AB96 2B24 C42D D25D 6323 7A1A 84F2`, "Ferestre packages".
+`283E 3BF4 0BB4 A345 54DA 7CBD 6F44 9853 1E72 261E`, "Ferestre packages".
 It has no passphrase and lives only in `~/.local/share/ferestre/rpm-signing`
 (or `FERESTRE_RPM_GNUPGHOME`), with its revocation certificate in
 `openpgp-revocs.d`. Keep a copy of that folder offline. Without it no
 update can be signed that installed systems accept.
+
+It replaced `F770 AC42 CAF0 AB96 2B24 C42D D25D 6323 7A1A 84F2` on
+2026-12-13, from 0.1.33 on, because that key's only copy was lost. Fedora
+systems that trusted the old key are asked once to import the new one on
+their next `dnf upgrade`. To make the offline copy:
+
+```sh
+tar -C ~/.local/share/ferestre -czf ferestre-rpm-signing.tar.gz rpm-signing
+```
+
+and restore it with `tar -C ~/.local/share/ferestre -xzf ferestre-rpm-signing.tar.gz`.
 
 ## The pacman repository
 

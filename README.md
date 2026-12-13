@@ -72,7 +72,7 @@ CachyOS and Arch users can install it from the pacman repository, and get each n
 
 ```sh
 curl -fsSL https://raw.githubusercontent.com/amr0th/ferestre-pacman/main/ferestre.asc | sudo pacman-key --add -
-sudo pacman-key --lsign-key F770AC42CAF0AB962B24C42DD25D63237A1A84F2
+sudo pacman-key --lsign-key 283E3BF40BB4A34554DA7CBD6F4498531E72261E
 printf '\n[ferestre]\nServer = https://raw.githubusercontent.com/amr0th/ferestre-pacman/main/archlinux/$arch\n' | sudo tee -a /etc/pacman.conf
 sudo pacman -Syu ferestre
 ```
