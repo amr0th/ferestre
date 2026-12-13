@@ -365,6 +365,33 @@ It has no passphrase and lives only in `~/.local/share/ferestre/rpm-signing`
 `openpgp-revocs.d`. Keep a copy of that folder offline. Without it no
 update can be signed that installed systems accept.
 
+## The pacman repository
+
+CachyOS and Arch users install from https://github.com/amr0th/ferestre-pacman,
+repository `[ferestre]`. Like the dnf repository it is signed with the
+"Ferestre packages" key above, from the same folder. Unlike dnf, pacman
+fetches packages from the same place as the database, so that repository
+holds the package too: `archlinux/x86_64` has only the current release's
+package, its signature and the signed database. `ferestre.asc` at its top is
+the public key.
+
+After a release has its tarball, run:
+
+```sh
+packaging/pacman/build-pkg.sh ferestre-<version>-x86_64.tar.zst /var/tmp/ferestre-pkg
+git clone git@github.com:amr0th/ferestre-pacman.git /var/tmp/ferestre-pacman
+packaging/pacman/publish-repo.sh <version> /var/tmp/ferestre-pacman \
+    /var/tmp/ferestre-pkg/ferestre-<version>-1-x86_64.pkg.tar.zst
+git -C /var/tmp/ferestre-pacman add -A
+git -C /var/tmp/ferestre-pacman commit -m "Ferestre <version>"
+git -C /var/tmp/ferestre-pacman push
+```
+
+`build-pkg.sh` repackages the tarball in an Arch container
+(`packaging/pacman/PKGBUILD`), for plain x86-64, so the package runs on Arch
+and CachyOS alike. `publish-repo.sh` signs the package and the database in
+another container and replaces the previous release's files.
+
 ## Verifying a download by hand
 
 With the `RW...` public key from `signing.rs`:

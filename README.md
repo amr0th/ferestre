@@ -68,7 +68,16 @@ sudo dnf config-manager addrepo --from-repofile=https://raw.githubusercontent.co
 sudo dnf install ferestre
 ```
 
-Arch users can use the [AUR packages](packaging/aur/README.md). On CachyOS, `./install-cachyos.sh` in a checkout installs the packages, then builds and installs Ferestre into `~/.local`. For other source builds, see [CONTRIBUTING.md](CONTRIBUTING.md).
+CachyOS and Arch users can install it from the pacman repository, and get each new release with `sudo pacman -Syu`. Trust the repository's key once, then add it to `/etc/pacman.conf`:
+
+```sh
+curl -fsSL https://raw.githubusercontent.com/amr0th/ferestre-pacman/main/ferestre.asc | sudo pacman-key --add -
+sudo pacman-key --lsign-key F770AC42CAF0AB962B24C42DD25D63237A1A84F2
+printf '\n[ferestre]\nServer = https://raw.githubusercontent.com/amr0th/ferestre-pacman/main/archlinux/$arch\n' | sudo tee -a /etc/pacman.conf
+sudo pacman -Syu ferestre
+```
+
+Arch users can also use the [AUR packages](packaging/aur/README.md). On CachyOS, `./install-cachyos.sh` in a checkout installs the packages, then builds and installs Ferestre into `~/.local`. For other source builds, see [CONTRIBUTING.md](CONTRIBUTING.md).
 
 ### 2. Set up the runtime and sign in
 

@@ -1,0 +1,51 @@
+# Maintainer: amr0th <5495537+amr0th@users.noreply.github.com>
+#
+# The binary package for the [ferestre] pacman repository (amr0th/ferestre-pacman),
+# the counterpart of packaging/rpm/ferestre.spec: it repackages a release's
+# tarball, which CI built, with the bundled Xodus client in
+# usr/lib/ferestre/client. Build it with packaging/pacman/build-pkg.sh.
+
+pkgname=ferestre
+pkgver=0.1.33
+pkgrel=1
+pkgdesc='Launcher for Xbox PC and Game Pass games on Linux'
+arch=('x86_64')
+url='https://github.com/amr0th/ferestre'
+# The launcher is MIT; the bundled Xodus client is GPL-3.0-only (see NOTICE).
+license=('MIT' 'GPL-3.0-only')
+depends=(
+  'bash'
+  # fix-xcurl.sh downloads and unpacks the official curl build and compares
+  # the DLLs' tables with python3.
+  'curl' 'unzip' 'python'
+  # Private executable views use unshare, mount and umount.
+  'util-linux'
+  # ferestre-gui.
+  'gtk4' 'libadwaita' 'glib2'
+  # The bundled Xodus client: the sign-in window (wry/tao), the service's
+  # TLS and D-Bus.
+  'gtk3' 'webkit2gtk-4.1' 'openssl' 'dbus'
+  'hicolor-icon-theme'
+)
+optdepends=(
+  'mangohud: the performance overlay (FERESTRE_OVERLAY)'
+  'sdl2-compat: PlayStation controllers'
+  'ffmpeg4.4: cutscenes and other video in games'
+  'lib32-glibc: Wine'"'"'s 32-bit helpers'
+  'lib32-gcc-libs: Wine'"'"'s 32-bit helpers'
+  'steam: games installed by Steam, and Steam shortcuts'
+  'vulkan-tools: vulkaninfo, to check the GPU side'
+)
+# The AUR packages install the same files from source.
+conflicts=('ferestre-git')
+# Prebuilt by CI: nothing to strip or split out.
+options=('!strip' '!debug')
+source=("$url/releases/download/v$pkgver/ferestre-$pkgver-x86_64.tar.zst")
+# build-pkg.sh fills this in from the tarball it is given.
+sha256sums=('SKIP')
+
+package() {
+  cp -a "$srcdir/ferestre-$pkgver/usr" "$pkgdir/"
+  # The tarball's licences and docs already sit where pacman expects them
+  # (usr/share/licenses/ferestre, usr/share/doc/ferestre).
+}
