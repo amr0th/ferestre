@@ -74,6 +74,12 @@
   <content_rating type="oars-1.1"/>
 
   <releases>
+    <release version="0.1.33" date="2026-12-13">
+      <description>
+        <p>Includes the original project's 0.1.32: Fallout starts directly, WineD3D when Vulkan cannot be used, Balatro and RuneScape: Dragonwilds playable, and fsync off when ntsync is unavailable.</p>
+        <p>FSR 4 upgrade works with any runtime on Radeon RX 9000 cards, a MangoHud performance overlay can be shown over a game, and display and upscaling settings can be chosen once for all games.</p>
+      </description>
+    </release>
     <release version="0.1.31" date="2026-12-03">
       <description>
         <p>Saved games are kept in each game's prefix again; the separate saves folder setting is removed. Restoring and uploading cloud saves stay.</p>

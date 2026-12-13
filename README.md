@@ -222,7 +222,7 @@ Use `./ferestre.AppImage --help` for all commands. `run` refuses to start a game
 | [Releasing](docs/RELEASING.md) | Release builds and signing |
 | [Debugging notes](notes/) | Technical investigations |
 
-Current releases: **[Ferestre 0.1.27](https://github.com/amr0th/ferestre/releases/tag/v0.1.27)** and **[runtime 11.0.20261124.1](https://github.com/amr0th/ferestre/releases/tag/runtime-11.0.20261124.1)**. Read the [0.1.27](docs/RELEASE-0.1.27.md) and [0.1.26](docs/RELEASE-0.1.26.md) release notes for tested scope.
+Current releases: **[Ferestre 0.1.33](https://github.com/amr0th/ferestre/releases/tag/v0.1.33)** and **[runtime 11.0.20261202.1](https://github.com/icex/ferestre/releases/tag/runtime-11.0.20261202.1)**. Read the [0.1.33](docs/RELEASE-0.1.33.md) and [0.1.32](docs/RELEASE-0.1.32.md) release notes for tested scope.
 
 ## About the project
 
