@@ -74,6 +74,11 @@
   <content_rating type="oars-1.1"/>
 
   <releases>
+    <release version="0.1.34" date="2026-12-13">
+      <description>
+        <p>Launcher updates are looked for in this project's own releases, and the runtime in the original project's, so an upstream release is no longer offered as an update.</p>
+      </description>
+    </release>
     <release version="0.1.33" date="2026-12-13">
       <description>
         <p>Includes the original project's 0.1.32: Fallout starts directly, WineD3D when Vulkan cannot be used, Balatro and RuneScape: Dragonwilds playable, and fsync off when ntsync is unavailable.</p>
